@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import InfoQuery from './components/InfoQuery.vue';
+import TravelReservationApp from "./components/TravelReservationApp.vue";
 </script>
 
 <template>
-  <info-query></info-query>
+  <travel-reservation-app></travel-reservation-app>
 </template>
 
 <style scoped>

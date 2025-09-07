@@ -7,6 +7,10 @@ import {ElementPlusResolver} from "unplugin-vue-components/resolvers";
 
 // https://vite.dev/config/
 export default defineConfig({
+  server: {
+    port: 16121,
+    host: 'localhost',
+  },
   plugins: [
     vue(),
     // auto import element-plus plugin

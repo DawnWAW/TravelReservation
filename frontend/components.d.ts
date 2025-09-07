@@ -26,6 +26,9 @@ declare module 'vue' {
     ElTag: typeof import('element-plus/es')['ElTag']
     HelloWorld: typeof import('./src/components/HelloWorld.vue')['default']
     InfoQuery: typeof import('./src/components/InfoQuery.vue')['default']
+    ModuleSelect: typeof import('./src/components/ModuleSelect.vue')['default']
+    ResultTable: typeof import('./src/components/ResultTable.vue')['default']
+    TravelReservationApp: typeof import('./src/components/TravelReservationApp.vue')['default']
   }
   export interface GlobalDirectives {
     vLoading: typeof import('element-plus/es')['ElLoadingDirective']
