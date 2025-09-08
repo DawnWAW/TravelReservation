@@ -1,7 +1,12 @@
 <template>
 <!--    查询输入框-->
     <div class="query-form">
-      <el-form :model="queryParams" label-width="100px" >
+      <el-form
+          :model="queryParams"
+          label-width="100px"
+          @submit.prevent
+          @keyup.enter="handleQuery"
+      >
 
 <!--        航班查询-->
         <template v-if="props.queryType===QueryType.FlightQuery">
@@ -161,7 +166,6 @@ import {ref, reactive} from 'vue'
 import { Search, Refresh } from '@element-plus/icons-vue'
 import {QueryType, ReservationType, type BusData, type QueryParams, type TableData} from '../types/DataType.ts'
 import { travelApi } from '../api/travelApi.ts'
-import {ElMessage, ElMessageBox} from "element-plus";
 
 // 传入参数
 const props = defineProps<{
@@ -254,7 +258,7 @@ const handleQuery = () => {
 }
 
 const noDataWarm = () => {
-  ElMessageBox({
+  ElMessage({
     message: `未查询到数据`,
     type: "warning"
   })
@@ -267,20 +271,21 @@ const handleBusQuery = async () => {
     if (queryParams.busLocation===''){
       // 未输入参数,请求全部Bus信息
       result = await travelApi.getAllBuses();
-      if (result.success) {
-        data.busData = result.data as BusData[];
-      }
     }
     else{
       // 按照参数搜索
       result = await travelApi.searchBuses(queryParams.busLocation);
-      if (result.success) {
-        data.busData = result.data as BusData[];
-      }
     }
 
-    // TODO: 数据为空时发送提示
-    noDataWarm();
+    if (result.success) {
+      if ((result.data as BusData[]).length > 0) {
+        data.busData = result.data as BusData[];
+      }
+      else {
+        // 无查询结果
+        noDataWarm();
+      }
+    }
   }
 
 }

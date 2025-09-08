@@ -1,5 +1,6 @@
 {
   "files": [],
+  "include": ["auto-imports.d.ts"],
   "references": [
     { "path": "./tsconfig.app.json" },
     { "path": "./tsconfig.node.json" }
