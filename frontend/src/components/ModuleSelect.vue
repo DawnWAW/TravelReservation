@@ -3,7 +3,7 @@
 import {QueryType} from "../types/DataType.ts";
 import {ref,watch} from "vue";
 const emit = defineEmits<{
-  selectionChange: [newType: QueryType]
+  selectionChange: [QueryType]
 }>()
 
 const queryType = ref<QueryType>(QueryType.BusQuery);
@@ -24,7 +24,6 @@ watch(queryType,(newType) =>{
         {{ qt.valueOf() }}
       </el-radio>
     </el-radio-group>
-    <p class="query-type-hint">当前选择: <span class="query-type-value">{{ queryType }}</span></p>
   </div>
 </template>
 

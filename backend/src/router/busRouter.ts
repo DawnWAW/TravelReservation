@@ -56,12 +56,12 @@ router.post('/', async (req, res) => {
         const { location, price, totalBus, availBus }: BusData = req.body;
 
         // 验证必填字段
-        if (!location || !price || totalBus === undefined) {
-            return res.status(400).json({
-                success: false,
-                message: '位置、价格和总巴士数是必填字段'
-            });
-        }
+        // if (!location || !price || totalBus === undefined) {
+        //     return res.status(400).json({
+        //         success: false,
+        //         message: '位置、价格和总巴士数是必填字段'
+        //     });
+        // }
 
         const busData: BusData = {
             location,

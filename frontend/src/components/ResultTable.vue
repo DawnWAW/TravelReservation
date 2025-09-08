@@ -12,7 +12,7 @@ const props = defineProps<{
 }>()
 
 const currentPage = ref(1)
-const pageSize = ref(10)
+const pageSize = ref(5)
 
 const paginatedData = computed(()=>{
   const start = (currentPage.value - 1) * pageSize.value;
@@ -111,18 +111,6 @@ const getReservationTagType = (type:string) => {
         <el-table-column prop="totalBus" label="巴士总数" min-width="80" />
         <el-table-column prop="price" label="价格" min-width="100" />
         <el-table-column label="操作" width="200" fixed="right">
-          <template #header>
-            操作
-            <el-button
-                size="large"
-                type="primary"
-                link
-                :icon="Plus"
-                @click=""
-            >
-              新增
-            </el-button>
-          </template>
           <template #default = "scope">
             <el-button
                 size="large"

@@ -156,6 +156,10 @@
             <el-icon><Refresh /></el-icon>
             重置
           </el-button>
+          <el-button @click="emit('insert',true)" type="success">
+            <el-icon><Plus /></el-icon>
+            插入新数据
+          </el-button>
         </el-form-item>
       </el-form>
     </div>
@@ -163,7 +167,7 @@
 
 <script setup lang="ts">
 import {ref, reactive} from 'vue'
-import { Search, Refresh } from '@element-plus/icons-vue'
+import { Search, Refresh, Plus } from '@element-plus/icons-vue'
 import {QueryType, ReservationType, type BusData, type QueryParams, type TableData} from '../types/DataType.ts'
 import { travelApi } from '../api/travelApi.ts'
 
@@ -172,9 +176,10 @@ const props = defineProps<{
   queryType: QueryType,
 }>()
 const emit = defineEmits<{
-  show: [showData: boolean]
-  query: [data: TableData]
-  load: [loading: boolean]
+  show: [boolean]
+  query: [TableData]
+  load: [boolean]
+  insert: [boolean]
 }>()
 
 const queryParams = reactive<QueryParams>({

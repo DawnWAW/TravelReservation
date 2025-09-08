@@ -4,6 +4,7 @@ import {QueryType, type TableData} from '../types/DataType.ts'
 import ModuleSelect from "./ModuleSelect.vue";
 import InfoQuery from "./InfoQuery.vue";
 import ResultTable from "./ResultTable.vue";
+import DataInsert from "./DataInsert.vue";
 
 const queryType = ref<QueryType>(QueryType.BusQuery);
 const handleSelect = (val: QueryType) => {
@@ -17,7 +18,10 @@ const loading = ref(false)
 const handleLoad = (val: boolean) => {
   loading.value = val;
 }
-
+const showInsert = ref(false)
+const handleInsert = (newVal:boolean)=>{
+  showInsert.value = newVal;
+}
 const tableData = reactive<TableData>({
   busData: [],
   flightData: [],
@@ -43,8 +47,17 @@ const tableData = reactive<TableData>({
       :query-type="queryType"
       @show="handleShow"
       @load="handleLoad"
+      @insert="handleInsert"
       @query="(data)=>{tableData = data}"
   />
+
+<!--    数据插入    -->
+
+<DataInsert
+    :query-type="queryType"
+    :show-insert="showInsert"
+    @cancel="handleInsert"
+/>
 
 <!--    结果表格    -->
   <result-table
