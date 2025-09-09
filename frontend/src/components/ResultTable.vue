@@ -83,7 +83,7 @@ const getReservationTagType = (type:string) => {
 
       <div class="pagination-container">
         <el-pagination
-            :page-size="10"
+            :page-size="pageSize"
             :current-page="currentPage"
             layout="total, prev, pager, next, jumper"
             :total="data?.flightData.length"
@@ -138,7 +138,7 @@ const getReservationTagType = (type:string) => {
 
       <div class="pagination-container">
         <el-pagination
-            :page-size="10"
+            :page-size="pageSize"
             :current-page="currentPage"
             layout="total, prev, pager, next, jumper"
             :total="data?.busData.length"
@@ -175,7 +175,7 @@ const getReservationTagType = (type:string) => {
 
       <div class="pagination-container">
         <el-pagination
-            :page-size="10"
+            :page-size="pageSize"
             :current-page="currentPage"
             layout="total, prev, pager, next, jumper"
             :total="data?.hotelData.length"
@@ -202,7 +202,7 @@ const getReservationTagType = (type:string) => {
 
       <div class="pagination-container">
         <el-pagination
-            :page-size="10"
+            :page-size="pageSize"
             :current-page="currentPage"
             layout="total, prev, pager, next, jumper"
             :total="data?.customerData.length"
@@ -236,7 +236,7 @@ const getReservationTagType = (type:string) => {
 
       <div class="pagination-container">
         <el-pagination
-            :page-size="10"
+            :page-size="pageSize"
             :current-page="currentPage"
             layout="total, prev, pager, next, jumper"
             :total="data?.reservationData.length"

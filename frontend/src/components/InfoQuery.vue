@@ -166,7 +166,7 @@
 </template>
 
 <script setup lang="ts">
-import {ref, reactive} from 'vue'
+import {ref, reactive, inject, watch} from 'vue'
 import { Search, Refresh, Plus } from '@element-plus/icons-vue'
 import {QueryType, ReservationType, type BusData, type QueryParams, type TableData} from '../types/DataType.ts'
 import { travelApi } from '../api/travelApi.ts'
@@ -209,6 +209,12 @@ const data = reactive<TableData>({
   hotelData: [],
   customerData: [],
   reservationData: []
+})
+const { isNeedUpdate,updateData } = inject('data');
+watch(isNeedUpdate,(isNeedUpdate) => {
+  if (isNeedUpdate) {
+    handleQuery()
+  }
 })
 const loading = ref(false)
 
@@ -257,7 +263,7 @@ const handleQuery = () => {
     case QueryType.CustomersQuery:break;
     case QueryType.ReservationQuery:break;
   }
-    emit('query',data);
+    updateData(data)
     emit('load',false);
     loading.value = false;
 }

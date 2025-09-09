@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {reactive, ref} from 'vue'
+import {ref, provide} from 'vue'
 import {QueryType, type TableData} from '../types/DataType.ts'
 import ModuleSelect from "./ModuleSelect.vue";
 import InfoQuery from "./InfoQuery.vue";
@@ -22,12 +22,26 @@ const showInsert = ref(false)
 const handleInsert = (newVal:boolean)=>{
   showInsert.value = newVal;
 }
-const tableData = reactive<TableData>({
+const tableData = ref<TableData>({
   busData: [],
   flightData: [],
   hotelData: [],
   customerData: [],
   reservationData: []
+})
+const isNeedUpdate = ref(false);
+const needUpdate = () => {
+  isNeedUpdate.value = true;
+}
+const updateData = (newData: TableData) => {
+  needUpdate.value = false;
+  tableData.value = newData;
+}
+provide('data',{
+  isNeedUpdate,
+  needUpdate,
+  tableData,
+  updateData
 })
 </script>
 
@@ -57,6 +71,7 @@ const tableData = reactive<TableData>({
     :query-type="queryType"
     :show-insert="showInsert"
     @cancel="handleInsert"
+    @refresh="handleRefresh"
 />
 
 <!--    结果表格    -->

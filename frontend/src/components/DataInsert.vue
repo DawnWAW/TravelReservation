@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {type BusData, QueryType} from "../types/DataType.ts"
-import {reactive, ref} from "vue";
+import {inject, reactive, ref} from "vue";
 import {travelApi} from "../api/travelApi.ts"
 import type {FormInstance} from "element-plus";
 
@@ -11,7 +11,6 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   'cancel': [boolean]
-  'refresh':[]
 }>()
 const loading = ref(false);
 // 表单引用
@@ -22,6 +21,7 @@ const busData = reactive<BusData>({
   availBus: 0,
   totalBus: 10
 })
+const {needUpdate} = inject('data');
 
 const handleCancel = () => {
   emit('cancel',false)
@@ -59,8 +59,7 @@ const handleBusInsert = async () => {
   const valid = await busFormRef.value.validate().catch(() => false);
 
   if (!valid) {
-    // ElMessage.warning('请输入地点名称');
-    console.log('error submit!');
+    ElMessage.error('插入新数据失败');
     return;
   }
 
@@ -73,7 +72,8 @@ const handleBusInsert = async () => {
     if (response.success) {
       ElMessage.success('巴士数据添加成功');
       resetFormData(busFormRef.value);
-      emit('refresh'); // TODO:触发父组件刷新数据
+      // TODO:触发父组件刷新数据
+      needUpdate()
       emit('cancel', false); // 关闭对话框
     } else {
       ElMessage.error(response.message || '添加巴士数据失败');
@@ -120,7 +120,7 @@ const handleBusInsert = async () => {
         <el-input-number v-model="busData.availBus" :step="1" :max="busData.totalBus" :min="0"/>
       </el-form-item>
       <el-form-item label="巴士总数" :label-width="100">
-        <el-input-number v-model="busData.totalBus" :step="1" :min="busData.availBus" />
+        <el-input-number v-model="busData.totalBus" :step="1" :min="1" />
       </el-form-item>
     </el-form>
     <template #footer>
