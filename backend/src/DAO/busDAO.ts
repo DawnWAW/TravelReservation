@@ -1,5 +1,5 @@
 // data-access/BusDAO.ts
-import pool from './database';
+import pool from '../database';
 import type { BusData } from '../types/dataTypes';
 
 export class BusDAO {
@@ -86,31 +86,31 @@ export class BusDAO {
     }
 
     // 更新巴士数据
-    static async updateBus(location: string, updates: Partial<Omit<BusData, 'location'>>): Promise<boolean> {
+    static async updateBus(busData: BusData): Promise<boolean> {
         const connection = await pool.getConnection();
         try {
             // 构建动态更新语句
             const fields = [];
             const values = [];
 
-            if (updates.price !== undefined) {
+            if (busData.price !== undefined) {
                 fields.push('price = ?');
-                values.push(updates.price);
+                values.push(busData.price);
             }
-            if (updates.totalBus !== undefined) {
+            if (busData.totalBus !== undefined) {
                 fields.push('totalBus = ?');
-                values.push(updates.totalBus);
+                values.push(busData.totalBus);
             }
-            if (updates.availBus !== undefined) {
+            if (busData.availBus !== undefined) {
                 fields.push('availBus = ?');
-                values.push(updates.availBus);
+                values.push(busData.availBus);
             }
 
             if (fields.length === 0) {
                 return false;
             }
 
-            values.push(location);
+            values.push(busData.location);
 
             const [result] = await connection.execute(
                 `UPDATE Bus SET ${fields.join(', ')} WHERE location = ?`,
@@ -123,13 +123,33 @@ export class BusDAO {
         }
     }
 
-    // 更新巴士可用数量
-    static async updateBusAvailability(location: string, availBus: number): Promise<boolean> {
+    // 可用数量增加
+    static async incrementBusAvailability(location: string): Promise<boolean> {
         const connection = await pool.getConnection();
         try {
             const [result] = await connection.execute(
-                'UPDATE Bus SET availBus = ? WHERE location = ?',
-                [availBus, location]
+                `UPDATE Bus 
+                     SET availBus = availBus + 1 
+                     WHERE location = ? 
+                     AND availBus < totalBus`,
+                        [location]
+            );
+            return (result as any).affectedRows > 0;
+        } finally {
+            connection.release();
+        }
+    }
+
+    // 可用数量减少
+    static async decrementBusAvailability(location: string): Promise<boolean> {
+        const connection = await pool.getConnection();
+        try {
+            const [result] = await connection.execute(
+                `UPDATE Bus 
+                     SET availBus = availBus - 1 
+                     WHERE location = ? 
+                     AND availBus > 0`,
+                        [location]
             );
             return (result as any).affectedRows > 0;
         } finally {

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 
-import {QueryType, ReservationType, type TableData} from "../types/DataType.ts";
-import {Edit, Plus, Ticket} from "@element-plus/icons-vue";
+import {QueryType, ReservationType, type TableData, type AnyData, type BusData} from "../types/DataTypes.ts";
+import {Edit, Ticket} from "@element-plus/icons-vue";
 import {computed, ref} from "vue";
 
 const props = defineProps<{
@@ -9,6 +9,11 @@ const props = defineProps<{
   data: TableData,
   loading: boolean,
   showResults: boolean,
+}>()
+
+const emit = defineEmits<{
+  'edit': [boolean, AnyData]
+  'reservation': [boolean, AnyData]
 }>()
 
 const currentPage = ref(1)
@@ -26,11 +31,13 @@ const paginatedData = computed(()=>{
   }
 });
 
-// const handleInsert = async () => {
-//   switch (queryParams.queryType) {
-//     case QueryType.BusQuery: insertCompVisible.busInsertCompVisible = true;break;
-//   }
-// }
+const handleEdit = (rowData : AnyData) => {
+  emit('edit',true,rowData);
+}
+
+const handleReservation = (rowData : AnyData) => {
+  emit('reservation',true,rowData)
+}
 
 // 处理分页变化
 const handlePageChange = (page: number) => {
@@ -98,7 +105,7 @@ const getReservationTagType = (type:string) => {
         <h3>查询结果</h3>
       </div>
 
-      <el-table :data="paginatedData" stripe style="width: 100%" v-loading="loading">
+      <el-table :data="paginatedData as BusData[]" stripe style="width: 100%" v-loading="loading">
         <el-table-column prop="location" label="所在地" width="80" />
         <el-table-column label="状态" width="100">
           <template #default="scope">
@@ -117,7 +124,7 @@ const getReservationTagType = (type:string) => {
                 type="primary"
                 link
                 :icon="Edit"
-                @click=""
+                @click="handleEdit(scope.row as AnyData)"
             >
               编辑
             </el-button>
@@ -126,7 +133,7 @@ const getReservationTagType = (type:string) => {
                 type="primary"
                 link
                 :icon="Ticket"
-                @click=""
+                @click="handleReservation(scope.row as AnyData)"
                 :disabled="scope.row.availBus <= 0">
               预约
             </el-button>

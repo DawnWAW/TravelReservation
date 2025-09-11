@@ -8,6 +8,7 @@ export {}
 /* prettier-ignore */
 declare module 'vue' {
   export interface GlobalComponents {
+    DataEdit: typeof import('./src/components/DataEdit.vue')['default']
     DataInsert: typeof import('./src/components/DataInsert.vue')['default']
     ElButton: typeof import('element-plus/es')['ElButton']
     ElCheckbox: typeof import('element-plus/es')['ElCheckbox']
@@ -29,6 +30,7 @@ declare module 'vue' {
     HelloWorld: typeof import('./src/components/HelloWorld.vue')['default']
     InfoQuery: typeof import('./src/components/InfoQuery.vue')['default']
     ModuleSelect: typeof import('./src/components/ModuleSelect.vue')['default']
+    Reservation: typeof import('./src/components/Reservation.vue')['default']
     ResultTable: typeof import('./src/components/ResultTable.vue')['default']
     TravelReservationApp: typeof import('./src/components/TravelReservationApp.vue')['default']
   }

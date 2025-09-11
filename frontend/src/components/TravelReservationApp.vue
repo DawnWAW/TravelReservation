@@ -1,10 +1,22 @@
 <script setup lang="ts">
-import {ref, provide} from 'vue'
-import {QueryType, type TableData} from '../types/DataType.ts'
+import {ref, provide, type InjectionKey} from 'vue'
+import {
+  QueryType,
+  type BusData,
+  type CustomersData,
+  type FlightData,
+  type HotelData,
+  type ReservationData,
+  type TableData,
+  type AnyData
+} from '../types/DataTypes.ts'
+import {DataKey} from "../types/keyTypes.ts";
 import ModuleSelect from "./ModuleSelect.vue";
 import InfoQuery from "./InfoQuery.vue";
 import ResultTable from "./ResultTable.vue";
 import DataInsert from "./DataInsert.vue";
+import DataEdit from "./DataEdit.vue";
+import Reservation from "./Reservation.vue";
 
 const queryType = ref<QueryType>(QueryType.BusQuery);
 const handleSelect = (val: QueryType) => {
@@ -22,6 +34,21 @@ const showInsert = ref(false)
 const handleInsert = (newVal:boolean)=>{
   showInsert.value = newVal;
 }
+const showEdit = ref(false)
+const editingData = ref<AnyData>();
+const handleEdit = (newVal:boolean,rowData?:AnyData) => {
+  showEdit.value = newVal;
+  if (!rowData) return;
+  editingData.value = rowData;
+}
+const showReservation = ref(false)
+const reservationData = ref<AnyData>();
+const handleReservation = (newVal:boolean, rowData?:AnyData) => {
+  showReservation.value = newVal;
+  if (!rowData) return;
+  reservationData.value = rowData;
+}
+
 const tableData = ref<TableData>({
   busData: [],
   flightData: [],
@@ -29,19 +56,14 @@ const tableData = ref<TableData>({
   customerData: [],
   reservationData: []
 })
-const isNeedUpdate = ref(false);
-const needUpdate = () => {
-  isNeedUpdate.value = true;
-}
-const updateData = (newData: TableData) => {
-  needUpdate.value = false;
+const isNeedUpdate = ref<boolean>(false);
+const updateData = (newData: TableData): void => {
+  isNeedUpdate.value = false;
   tableData.value = newData;
 }
-provide('data',{
+provide(DataKey,{
   isNeedUpdate,
-  needUpdate,
-  tableData,
-  updateData
+  updateData,
 })
 </script>
 
@@ -71,7 +93,6 @@ provide('data',{
     :query-type="queryType"
     :show-insert="showInsert"
     @cancel="handleInsert"
-    @refresh="handleRefresh"
 />
 
 <!--    结果表格    -->
@@ -80,8 +101,25 @@ provide('data',{
       :data="tableData"
       :loading="loading"
       :show-results="showResult"
+      @edit="handleEdit"
+      @reservation="handleReservation"
   />
 
+<!--    编辑页面    -->
+    <DataEdit
+        :query-type="queryType"
+        :show-edit="showEdit"
+        :editing-data="editingData"
+        @cancel="handleEdit"
+    />
+
+<!--    预约界面    -->
+    <Reservation
+        :query-type="queryType"
+        :show-reservation="showReservation"
+        :reservation-data="reservationData"
+        @cancel="handleReservation"
+    />
   </div>
 </template>
 

@@ -68,6 +68,9 @@ export interface ReservationData {
     reservationType: string,
     reservationKey: string
 }
+// 定义联合类型
+export type AnyData = FlightData | BusData | HotelData | CustomersData | ReservationData | undefined ;
+
 // 定义表格数据类型
 export interface TableData {
     flightData: FlightData[],

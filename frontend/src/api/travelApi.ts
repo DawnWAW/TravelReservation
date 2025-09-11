@@ -1,12 +1,10 @@
 // src/api/travelApi.ts
 import axios from 'axios';
 import type { AxiosInstance, AxiosResponse, AxiosError } from 'axios';
-import type { BusData, ApiResponse } from '../types/DataType.ts'
+import type { BusData, ApiResponse } from '../types/DataTypes.ts'
 
 // API基础配置
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ;
-
-
 
 // API客户端类
 class TravelApiClient {
@@ -106,33 +104,30 @@ class TravelApiClient {
         });
     }
 
-    // 批量添加巴士
-    // async addBuses(buses: BusData[]): Promise<ApiResponse<{ successCount: number; total: number }>> {
-    //     return this.request({
-    //         method: 'POST',
-    //         url: '/buses/batch',
-    //         data: buses,
-    //     });
-    // }
-
     // 更新巴士信息
     async updateBus(
-        location: string,
-        updates: Partial<Omit<BusData, 'location'>>
+        busData: BusData
     ): Promise<ApiResponse> {
         return this.request({
             method: 'PUT',
-            url: `/buses/${encodeURIComponent(location)}`,
-            data: updates,
+            url: `/buses/update`,
+            data: busData,
         });
     }
 
-    // 更新巴士可用数量
-    async updateBusAvailability(location: string, availBus: number): Promise<ApiResponse> {
+    // 巴士可用数量+1
+    async incrementBusAvailability(location: string): Promise<ApiResponse> {
         return this.request({
             method: 'PATCH',
-            url: `/buses/${encodeURIComponent(location)}/availability`,
-            data: { availBus },
+            url: `/buses/${encodeURIComponent(location)}/increment`,
+        });
+    }
+
+    // 巴士可用数量-1
+    async decrementBusAvailability(location: string): Promise<ApiResponse> {
+        return this.request({
+            method: 'PATCH',
+            url: `/buses/${encodeURIComponent(location)}/decrement`,
         });
     }
 

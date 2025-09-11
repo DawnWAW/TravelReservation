@@ -168,8 +168,9 @@
 <script setup lang="ts">
 import {ref, reactive, inject, watch} from 'vue'
 import { Search, Refresh, Plus } from '@element-plus/icons-vue'
-import {QueryType, ReservationType, type BusData, type QueryParams, type TableData} from '../types/DataType.ts'
+import {QueryType, ReservationType, type BusData, type QueryParams, type TableData} from '../types/DataTypes.ts'
 import { travelApi } from '../api/travelApi.ts'
+import {type DataKeyType, DataKey} from "../types/keyTypes.ts";
 
 // 传入参数
 const props = defineProps<{
@@ -210,7 +211,7 @@ const data = reactive<TableData>({
   customerData: [],
   reservationData: []
 })
-const { isNeedUpdate,updateData } = inject('data');
+const { isNeedUpdate,updateData } = inject<DataKeyType>(DataKey) as DataKeyType;
 watch(isNeedUpdate,(isNeedUpdate) => {
   if (isNeedUpdate) {
     handleQuery()
@@ -247,7 +248,7 @@ const handleReset = () => {
 }
 
 
-//TODO
+//TODO: 拓展查询类型
 // 处理查询
 const handleQuery = () => {
   loading.value = true;

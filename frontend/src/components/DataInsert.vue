@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import {type BusData, QueryType} from "../types/DataType.ts"
+import {type BusData, QueryType} from "../types/DataTypes.ts"
+import {type DataKeyType, DataKey} from "../types/keyTypes.ts";
 import {inject, reactive, ref} from "vue";
 import {travelApi} from "../api/travelApi.ts"
 import type {FormInstance} from "element-plus";
@@ -21,7 +22,7 @@ const busData = reactive<BusData>({
   availBus: 0,
   totalBus: 10
 })
-const {needUpdate} = inject('data');
+const {isNeedUpdate} = inject<DataKeyType>(DataKey) as DataKeyType;
 
 const handleCancel = () => {
   emit('cancel',false)
@@ -52,29 +53,24 @@ const handleInsert = () =>{
 // 提交表单数据
 const handleBusInsert = async () => {
   // 校验数据
-  if(!busFormRef.value) {
-    console.log("undefined")
-    return
-  }
+  if(!busFormRef.value) return;
   const valid = await busFormRef.value.validate().catch(() => false);
 
   if (!valid) {
     ElMessage.error('插入新数据失败');
     return;
   }
-
   loading.value = true;
-
   try {
     // 调用API添加巴士
     const response = await travelApi.addBus(busData);
 
     if (response.success) {
       ElMessage.success('巴士数据添加成功');
+      // 成功后关闭对话框, 重置数据, 触发父组件刷新数据
       resetFormData(busFormRef.value);
-      // TODO:触发父组件刷新数据
-      needUpdate()
-      emit('cancel', false); // 关闭对话框
+      emit('cancel', false);
+      isNeedUpdate.value = true;
     } else {
       ElMessage.error(response.message || '添加巴士数据失败');
     }

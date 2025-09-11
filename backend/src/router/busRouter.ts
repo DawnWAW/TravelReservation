@@ -1,6 +1,6 @@
 // routes/buses.ts
 import express from 'express';
-import { DatabaseService } from '../DAO/database';
+import { BusService } from '../service/BusService';
 import type { BusData } from '../types/dataTypes';
 
 const router = express.Router();
@@ -8,7 +8,7 @@ const router = express.Router();
 // 获取所有巴士
 router.get('/', async (req, res) => {
     try {
-        const buses = await DatabaseService.getAllBuses();
+        const buses = await BusService.getAllBuses();
         res.json({
             success: true,
             data: buses,
@@ -35,7 +35,7 @@ router.get('/search', async (req, res) => {
             });
         }
 
-        const buses = await DatabaseService.searchBusesByLocation(location);
+        const buses = await BusService.searchBusesByLocation(location);
         res.json({
             success: true,
             data: buses,
@@ -71,7 +71,7 @@ router.post('/', async (req, res) => {
             availBus: availBus !== undefined ? Number(availBus) : Number(totalBus)
         };
 
-        const success = await DatabaseService.addBus(busData);
+        const success = await BusService.addBus(busData);
 
         if (success) {
             res.status(201).json({
@@ -103,20 +103,19 @@ router.post('/', async (req, res) => {
 });
 
 // 更新巴士信息
-router.put('/:location', async (req, res) => {
+router.put('/update', async (req, res) => {
     try {
-        const { location } = req.params;
-        const updates: Partial<Omit<BusData, 'location'>> = req.body;
+        const busData: BusData = req.body;
 
         // 验证更新字段
-        if (Object.keys(updates).length === 0) {
-            return res.status(400).json({
-                success: false,
-                message: '请提供要更新的字段'
-            });
-        }
+        // if (Object.keys(updates).length === 0) {
+        //     return res.status(400).json({
+        //         success: false,
+        //         message: '请提供要更新的字段'
+        //     });
+        // }
 
-        const success = await DatabaseService.updateBus(location, updates);
+        const success = await BusService.updateBus(busData);
 
         if (success) {
             res.json({
@@ -138,37 +137,56 @@ router.put('/:location', async (req, res) => {
     }
 });
 
-// 更新巴士可用数量
-router.patch('/:location/availability', async (req, res) => {
+// 巴士可用数量+1
+router.patch('/:location/increment', async (req, res) => {
     try {
         const { location } = req.params;
-        const { availBus } = req.body;
 
-        if (availBus === undefined) {
-            return res.status(400).json({
-                success: false,
-                message: '请提供可用巴士数量'
-            });
-        }
-
-        const success = await DatabaseService.updateBusAvailability(location, Number(availBus));
+        const success = await BusService.incrementBusAvailability(location);
 
         if (success) {
             res.json({
                 success: true,
-                message: '巴士可用数量更新成功'
+                message: '巴士可用数量+1成功'
             });
         } else {
-            res.status(404).json({
+            res.status(400).json({
                 success: false,
-                message: '巴士不存在或更新失败'
+                message: '巴士不存在或可用数量已达上限'
             });
         }
     } catch (error) {
-        console.error('更新巴士可用数量失败:', error);
+        console.error('增加巴士可用数量失败:', error);
         res.status(500).json({
             success: false,
-            message: '更新巴士可用数量失败'
+            message: '增加巴士可用数量失败'
+        });
+    }
+});
+
+// 巴士可用数量-1
+router.patch('/:location/decrement', async (req, res) => {
+    try {
+        const { location } = req.params;
+
+        const success = await BusService.decrementBusAvailability(location);
+
+        if (success) {
+            res.json({
+                success: true,
+                message: '巴士可用数量-1成功'
+            });
+        } else {
+            res.status(400).json({
+                success: false,
+                message: '巴士不存在或可用数量已为0'
+            });
+        }
+    } catch (error) {
+        console.error('减少巴士可用数量失败:', error);
+        res.status(500).json({
+            success: false,
+            message: '减少巴士可用数量失败'
         });
     }
 });
@@ -178,7 +196,7 @@ router.delete('/:location', async (req, res) => {
     try {
         const { location } = req.params;
 
-        const success = await DatabaseService.deleteBus(location);
+        const success = await BusService.deleteBus(location);
 
         if (success) {
             res.json({

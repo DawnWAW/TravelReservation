@@ -1,23 +1,7 @@
-// database.ts
-import mysql from 'mysql2/promise';
-import dotenv from 'dotenv';
-import type { BusData, FlightData, HotelData, CustomerData, ReservationData, ReservationWithDetails } from '../types/dataTypes';
-import { BusDAO } from './index';
+import type {BusData} from "../types/dataTypes";
+import {BusDAO} from "../DAO";
 
-dotenv.config();
-
-// 创建数据库连接池
-const pool = mysql.createPool({
-    host: process.env.DB_HOST,
-    user: process.env.DB_USER,
-    password: process.env.DB_PASSWORD,
-    database: process.env.DB_NAME,
-    waitForConnections: true,
-    connectionLimit: 10,
-    queueLimit: 0
-});
-
-export class DatabaseService {
+export class BusService {
     // ==================== 巴士操作 ====================
 
     // 新增巴士
@@ -41,13 +25,18 @@ export class DatabaseService {
     }
 
     // 更新巴士数据
-    static async updateBus(location: string, updates: Partial<Omit<BusData, 'location'>>): Promise<boolean> {
-        return BusDAO.updateBus(location, updates);
+    static async updateBus(busData: BusData): Promise<boolean> {
+        return BusDAO.updateBus(busData);
     }
 
-    // 更新巴士可用数量
-    static async updateBusAvailability(location: string, availBus: number): Promise<boolean> {
-        return BusDAO.updateBusAvailability(location, availBus);
+    // 可用数量+1
+    static async incrementBusAvailability(location: string): Promise<boolean> {
+        return await BusDAO.incrementBusAvailability(location);
+    }
+
+    // 可用数量-1
+    static async decrementBusAvailability(location: string): Promise<boolean> {
+        return await BusDAO.decrementBusAvailability(location);
     }
 
     // 删除巴士
@@ -64,9 +53,4 @@ export class DatabaseService {
     static async busExists(location: string): Promise<boolean> {
         return BusDAO.busExists(location);
     }
-
-    // ==================== 其他实体操作（保持原样或后续拆分） ====================
-    // Flight, Hotel, Customer, Reservation 等操作...
 }
-
-export default pool;
