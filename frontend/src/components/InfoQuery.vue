@@ -1,15 +1,15 @@
 <template>
-<!--    查询输入框-->
-    <div class="query-form">
-      <el-form
-          :model="queryParams"
-          label-width="100px"
-          @submit.prevent
-          @keyup.enter="handleQuery"
-      >
+  <!--    查询输入框-->
+  <div class="query-form">
+    <el-form
+        :model="queryParams"
+        label-width="100px"
+        @submit.prevent
+        @keyup.enter="handleQuery"
+    >
 
-<!--        航班查询-->
-        <template v-if="props.queryType===QueryType.FlightQuery">
+      <!--        航班查询-->
+      <template v-if="props.queryType===QueryType.FlightQuery">
         <el-row :gutter="20">
           <el-col :span="10">
             <el-form-item label="航班出发地">
@@ -41,128 +41,133 @@
             </el-form-item>
           </el-col>
         </el-row>
-        </template>
+      </template>
 
-<!--        巴士查询-->
-        <template v-else-if="props.queryType===QueryType.BusQuery">
-          <el-row :gutter="20">
-            <el-col :span="20">
-              <el-form-item label="巴士所在地">
-                <el-input
-                    v-model="queryParams.busLocation"
-                    placeholder="请输入巴士所在地"
-                    clearable
-                />
-              </el-form-item>
-            </el-col>
-          </el-row>
-        </template>
+      <!--        巴士查询-->
+      <template v-else-if="props.queryType===QueryType.BusQuery">
+        <el-row :gutter="20">
+          <el-col :span="20">
+            <el-form-item label="巴士所在地">
+              <el-input
+                  v-model="queryParams.busLocation"
+                  placeholder="请输入巴士所在地"
+                  clearable
+              />
+            </el-form-item>
+          </el-col>
+        </el-row>
+      </template>
 
-<!--        酒店查询-->
-        <template v-else-if="props.queryType===QueryType.HotelQuery">
-          <el-row :gutter="20">
-            <el-col :span="20">
-              <el-form-item label="酒店位置">
-                <el-input
-                    v-model="queryParams.hotelLocation"
-                    placeholder="请输入酒店位置"
-                    clearable
-                />
-              </el-form-item>
-            </el-col>
-          </el-row>
-          <el-row :gutter="1">
-            <el-col :span="20">
-              <el-form-item label="最低价格">
-                <el-input-number
-                    v-model="queryParams.min_price"
-                    :step=100
-                    :max="queryParams.max_price"
-                    size="large">
-                  <template #suffix>
-                    <span>元</span>
-                  </template>
-                </el-input-number>
-              </el-form-item>
-            </el-col>
-            <el-col :span="30">
-              <el-form-item label="最高价格">
-                <el-input-number
-                    v-model="queryParams.max_price"
-                    :step=100
-                    :min="queryParams.min_price"
-                    placeholder="最高价格"
-                    size="large">
-                  <template #suffix>
-                    <span>元</span>
-                  </template>
-                </el-input-number>
-              </el-form-item>
-            </el-col>
-          </el-row>
-        </template>
+      <!--        酒店查询-->
+      <template v-else-if="props.queryType===QueryType.HotelQuery">
+        <el-row :gutter="20">
+          <el-col :span="20">
+            <el-form-item label="酒店位置">
+              <el-input
+                  v-model="queryParams.hotelLocation"
+                  placeholder="请输入酒店位置"
+                  clearable
+              />
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="10">
+            <el-form-item label="最低价格">
+              <el-input-number
+                  v-model="queryParams.min_price"
+                  :step="100"
+                  :max="queryParams.max_price"
+                  :min="0"
+                  size="large"
+                  controls-position="right"
+              >
+                <template #suffix>
+                  <span>元</span>
+                </template>
+              </el-input-number>
+            </el-form-item>
+          </el-col>
+          <el-col :span="10">
+            <el-form-item label="最高价格">
+              <el-input-number
+                  v-model="queryParams.max_price"
+                  :step="100"
+                  :min="queryParams.min_price"
+                  :max="10000"
+                  size="large"
+                  controls-position="right"
+              >
+                <template #suffix>
+                  <span>元</span>
+                </template>
+              </el-input-number>
+            </el-form-item>
+          </el-col>
+        </el-row>
+      </template>
 
-<!--        用户查询-->
-        <template v-else-if="props.queryType===QueryType.CustomersQuery">
-          <el-row :gutter="20">
-            <el-col :span="20">
-              <el-form-item label="用户名">
-                <el-input
-                    v-model="queryParams.customer_name"
-                    placeholder="请输入用户名"
-                    clearable
-                />
-              </el-form-item>
-            </el-col>
-          </el-row>
-        </template>
+      <!--        用户查询-->
+      <template v-else-if="props.queryType===QueryType.CustomersQuery">
+        <el-row :gutter="20">
+          <el-col :span="20">
+            <el-form-item label="用户名">
+              <el-input
+                  v-model="queryParams.customer_name"
+                  placeholder="请输入用户名"
+                  clearable
+              />
+            </el-form-item>
+          </el-col>
+        </el-row>
+      </template>
 
-<!--        预约查询-->
-        <template v-else-if="props.queryType===QueryType.ReservationQuery">
-          <el-row :gutter="20">
-            <el-col :span="20">
-              <el-form-item label="预约人">
-                <el-input
-                    v-model="queryParams.reservation_owner"
-                    placeholder="请输入预约人名称"
-                    clearable
-                />
-              </el-form-item>
-            </el-col>
-          </el-row>
-          <el-row :gutter="10">
-            <el-col :span="20">
-              <el-form-item label="预约类型">
-                <el-checkbox-group v-model="queryParams.reservation_type">
-                  <el-checkbox
-                      v-for="rt in ReservationType"
-                      :value="rt.valueOf()"
-                      :label="rt.valueOf()"
-                      name="type">
-                  </el-checkbox>
-                </el-checkbox-group>
-              </el-form-item>
-            </el-col>
-          </el-row>
-        </template>
+      <!--        预约查询-->
+      <template v-else-if="props.queryType===QueryType.ReservationQuery">
+        <el-row :gutter="20">
+          <el-col :span="20">
+            <el-form-item label="预约人">
+              <el-input
+                  v-model="queryParams.reservation_owner"
+                  placeholder="请输入预约人名称"
+                  clearable
+              />
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="10">
+          <el-col :span="20">
+            <el-form-item label="预约类型">
+              <el-checkbox-group v-model="queryParams.reservation_type">
+                <el-checkbox
+                    v-for="rt in ReservationType"
+                    :value="rt.valueOf()"
+                    :label="rt.valueOf()"
+                    name="type">
+                </el-checkbox>
+              </el-checkbox-group>
+            </el-form-item>
+          </el-col>
+        </el-row>
+      </template>
 
-<!--        查询按钮-->
-        <el-form-item class="form-actions">
-          <el-button type="primary" @click="handleQuery" :loading="loading">
-            <el-icon><Search /></el-icon>
-            查询
-          </el-button>
-          <el-button @click="handleReset">
-            <el-icon><Refresh /></el-icon>
-            重置
-          </el-button>
-          <el-button @click="emit('insert',true)" type="success">
-            <el-icon><Plus /></el-icon>
-            插入新数据
-          </el-button>
-        </el-form-item>
-      </el-form>
-    </div>
+      <!--        查询按钮-->
+      <el-form-item class="form-actions">
+        <el-button type="primary" @click="handleQuery" :loading="loading">
+          <el-icon><Search /></el-icon>
+          查询
+        </el-button>
+        <el-button @click="handleReset">
+          <el-icon><Refresh /></el-icon>
+          重置
+        </el-button>
+        <el-button @click="emit('insert',true)" type="success">
+          <el-icon><Plus /></el-icon>
+          新增数据
+        </el-button>
+      </el-form-item>
+    </el-form>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -174,7 +179,8 @@ import {
   type BusData,
   type QueryParams,
   type TableData,
-  type FlightData
+  type FlightData,
+  type HotelData
 } from '../types/DataTypes.ts'
 import { travelApi } from '../api/travelApi.ts'
 import {type DataKeyType, DataKey} from "../types/keyTypes.ts";
@@ -254,8 +260,6 @@ const handleReset = () => {
   emit('show',false);
 }
 
-
-//TODO: 拓展查询类型
 // 处理查询
 const handleQuery = () => {
   loading.value = true;
@@ -269,13 +273,15 @@ const handleQuery = () => {
     case QueryType.BusQuery:
       handleBusQuery();
       break;
-    case QueryType.HotelQuery:break;
+    case QueryType.HotelQuery:
+      handleHotelQuery();
+      break;
     case QueryType.CustomersQuery:break;
     case QueryType.ReservationQuery:break;
   }
-    updateData(data)
-    emit('load',false);
-    loading.value = false;
+  updateData(data)
+  emit('load',false);
+  loading.value = false;
 }
 
 const noDataWarm = () => {
@@ -308,16 +314,17 @@ const handleBusQuery = async () => {
   }
 }
 
+// 航班查询
 const handleFlightQuery = async () => {
   let result;
   if(queryParams.fromCity || queryParams.arivCity || queryParams.flightNum){
-     result = await travelApi.flight.advancedSearch(
-         {
-           flightNum: queryParams.flightNum,
-           fromCity: queryParams.fromCity,
-           arivCity: queryParams.arivCity,
-         }
-     )
+    result = await travelApi.flight.advancedSearch(
+        {
+          flightNum: queryParams.flightNum,
+          fromCity: queryParams.fromCity,
+          arivCity: queryParams.arivCity,
+        }
+    )
   }
   else {
     result = await travelApi.flight.getAllFlights();
@@ -333,6 +340,32 @@ const handleFlightQuery = async () => {
     }
   }
 }
+
+// 酒店查询
+const handleHotelQuery = async () => {
+  let result;
+
+  // 如果有搜索条件（位置或价格范围），使用高级搜索
+  if (queryParams.hotelLocation || queryParams.min_price > 0 || queryParams.max_price < 1000) {
+    result = await travelApi.hotel.advancedSearch({
+      location: queryParams.hotelLocation,
+      minPrice: queryParams.min_price,
+      maxPrice: queryParams.max_price
+    });
+  } else {
+    // 没有搜索条件，获取所有酒店
+    result = await travelApi.hotel.getAllHotels();
+  }
+
+  if (result.success) {
+    if ((result.data as HotelData[]).length > 0) {
+      data.hotelData = result.data as HotelData[];
+    } else {
+      // 无查询结果
+      noDataWarm();
+    }
+  }
+}
 </script>
 
 <style scoped>
@@ -343,5 +376,9 @@ const handleFlightQuery = async () => {
 .form-actions {
   margin-top: 15px;
   text-align: center;
+}
+
+.el-row {
+  margin-bottom: 10px;
 }
 </style>

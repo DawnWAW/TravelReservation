@@ -41,6 +41,13 @@ const flightData = ref<FlightData>({
   totalSeat: 100
 })
 
+const hotelData = ref<HotelData>({
+  location: '',
+  price: 0.00,
+  availRoom: 0,
+  totalRoom: 50
+})
+
 watch(()=>props.editingData,(newVal:AnyData)=>{
   if (!newVal) return;
   switch(props.queryType){
@@ -49,6 +56,9 @@ watch(()=>props.editingData,(newVal:AnyData)=>{
       break;
     case QueryType.FlightQuery:
       Object.assign(flightData.value, newVal as FlightData);
+      break;
+    case QueryType.HotelQuery:
+      Object.assign(hotelData.value, newVal as HotelData);
       break;
       // 其他类型的处理...
   }
@@ -98,6 +108,25 @@ const handleFlightEdit = async () => {
   }
 }
 
+const handleHotelEdit = async () => {
+  loading.value = true;
+  try {
+    const response = await travelApi.hotel.updateHotel(hotelData.value);
+    if (response.success) {
+      ElMessage.success('酒店数据修改成功');
+      emit('cancel', false);
+      isNeedUpdate.value = true;
+    } else {
+      ElMessage.error(response.message || '修改酒店数据失败');
+    }
+  } catch (error) {
+    console.error('修改酒店数据出错:', error);
+    ElMessage.error('网络错误，请稍后重试');
+  } finally {
+    loading.value = false;
+  }
+}
+
 const handleEdit = () => {
   switch (props.queryType){
     case QueryType.BusQuery:
@@ -107,6 +136,7 @@ const handleEdit = () => {
       handleFlightEdit();
       break;
     case QueryType.HotelQuery:
+      handleHotelEdit();
       break;
     case QueryType.CustomersQuery:
       break;
@@ -156,6 +186,25 @@ const handleFlightDelete = async () => {
   }
 }
 
+const handleHotelDelete = async () => {
+  loading.value = true;
+  try {
+    const response = await travelApi.hotel.deleteHotel(hotelData.value.location);
+    if (response.success) {
+      ElMessage.success('酒店数据删除成功');
+      emit('cancel', false);
+      isNeedUpdate.value = true;
+    } else {
+      ElMessage.error(response.message || '删除酒店数据失败');
+    }
+  } catch (error) {
+    console.error('删除酒店数据出错:', error);
+    ElMessage.error('网络错误，请稍后重试');
+  } finally {
+    loading.value = false;
+  }
+}
+
 const handleDelete = () => {
   switch (props.queryType){
     case QueryType.BusQuery:
@@ -165,6 +214,7 @@ const handleDelete = () => {
       handleFlightDelete();
       break;
     case QueryType.HotelQuery:
+      handleHotelDelete();
       break;
     case QueryType.CustomersQuery:
       break;
@@ -261,6 +311,52 @@ const handleDelete = () => {
             :step="10"
             :min="1"
             :max="1000"
+            controls-position="right"
+        />
+      </el-form-item>
+    </el-form>
+
+    <!-- HotelEdit -->
+    <el-form
+        v-else-if="queryType === QueryType.HotelQuery"
+        :model="hotelData"
+        label-width="100px"
+    >
+      <el-form-item label="位置">
+        <el-input
+            v-model="hotelData.location"
+            style="width: 150px"
+            disabled
+        />
+      </el-form-item>
+      <el-form-item label="价格">
+        <el-input-number
+            v-model="hotelData.price"
+            :step="50"
+            :min="0"
+            :precision="2"
+            controls-position="right"
+        >
+          <template #suffix>
+            <span>元</span>
+          </template>
+        </el-input-number>
+      </el-form-item>
+      <el-form-item label="可用房间">
+        <el-input-number
+            v-model="hotelData.availRoom"
+            :step="1"
+            :min="0"
+            :max="hotelData.totalRoom"
+            controls-position="right"
+        />
+      </el-form-item>
+      <el-form-item label="房间总数">
+        <el-input-number
+            v-model="hotelData.totalRoom"
+            :step="5"
+            :min="1"
+            :max="500"
             controls-position="right"
         />
       </el-form-item>

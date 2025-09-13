@@ -1,6 +1,6 @@
 <script setup lang="ts">
 
-import {QueryType, ReservationType, type TableData, type AnyData, type BusData} from "../types/DataTypes.ts";
+import {QueryType, ReservationType, type TableData, type AnyData} from "../types/DataTypes.ts";
 import {Edit, Ticket} from "@element-plus/icons-vue";
 import {computed, ref} from "vue";
 
@@ -178,7 +178,7 @@ const getReservationTagType = (type:string) => {
       </div>
 
       <el-table :data="paginatedData" stripe style="width: 100%" v-loading="loading">
-        <el-table-column prop="location" label="所在地" width="200" />
+        <el-table-column prop="location" label="所在地" width="80" />
         <el-table-column label="状态" width="100">
           <template #default="scope">
             <el-tag :type="scope.row.availRoom>0 ? 'success' : 'danger'">
@@ -187,12 +187,28 @@ const getReservationTagType = (type:string) => {
           </template>
         </el-table-column>
         <el-table-column prop="availRoom" label="房间剩余" width="80" />
-        <el-table-column prop="totalRoom" label="房间总数" min-width="60" />
+        <el-table-column prop="totalRoom" label="房间总数" min-width="80" />
         <el-table-column prop="price" label="价格" min-width="100" />
-        <el-table-column label="操作" width="120" fixed="right">
-          <template #default>
-            <el-button size="large" type="primary" link>预约</el-button>
-            <el-button size="large" type="primary" link>编辑</el-button>
+        <el-table-column label="操作" width="200" fixed="right">
+          <template #default = "scope">
+            <el-button
+                size="large"
+                type="primary"
+                link
+                :icon="Edit"
+                @click="handleEdit(scope.row as AnyData)"
+            >
+              编辑
+            </el-button>
+            <el-button
+                size="large"
+                type="primary"
+                link
+                :icon="Ticket"
+                @click="handleReservation(scope.row as AnyData)"
+                :disabled="scope.row.availRoom <= 0">
+              预约
+            </el-button>
           </template>
         </el-table-column>
       </el-table>
