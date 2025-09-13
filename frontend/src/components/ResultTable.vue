@@ -67,10 +67,10 @@ const getReservationTagType = (type:string) => {
       </div>
 
       <el-table :data="paginatedData" stripe style="width: 100%" v-loading="loading">
-        <el-table-column prop="flightNum" label="航班号" width="120" />
-        <el-table-column prop="fromCity" label="出发地" width="100" />
-        <el-table-column prop="arivCity" label="目的地" width="100" />
-        <el-table-column label="状态" width="100">
+        <el-table-column prop="flightNum" label="航班号" width="100" />
+        <el-table-column prop="fromCity" label="出发地" width="80" />
+        <el-table-column prop="arivCity" label="目的地" width="80" />
+        <el-table-column label="状态" width="80">
           <template #default="scope">
             <el-tag :type="scope.row.availSeat>0 ? 'success' : 'danger'">
               {{ scope.row.availSeat>0 ? '有座' : '售空' }}
@@ -78,12 +78,28 @@ const getReservationTagType = (type:string) => {
           </template>
         </el-table-column>
         <el-table-column prop="availSeat" label="座位剩余" width="80" />
-        <el-table-column prop="totalSeat" label="座位总数" min-width="60" />
-        <el-table-column prop="price" label="价格" min-width="100" />
-        <el-table-column label="操作" width="120" fixed="right">
-          <template #default>
-            <el-button size="large" type="primary" link>编辑</el-button>
-            <el-button size="large" type="primary" link>预约</el-button>
+        <el-table-column prop="totalSeat" label="座位总数" min-width="80" />
+        <el-table-column prop="price" label="价格" min-width="80" />
+        <el-table-column label="操作" width="200" fixed="right">
+          <template #default = "scope">
+            <el-button
+                size="large"
+                type="primary"
+                link
+                :icon="Edit"
+                @click="handleEdit(scope.row as AnyData)"
+            >
+              编辑
+            </el-button>
+            <el-button
+                size="large"
+                type="primary"
+                link
+                :icon="Ticket"
+                @click="handleReservation(scope.row as AnyData)"
+                :disabled="scope.row.availSeat <= 0">
+              预约
+            </el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -98,6 +114,7 @@ const getReservationTagType = (type:string) => {
         />
       </div>
     </template>
+
     <!--      显示巴士-->
     <template v-if="queryType===QueryType.BusQuery && data.busData.length>0">
 
@@ -105,9 +122,9 @@ const getReservationTagType = (type:string) => {
         <h3>查询结果</h3>
       </div>
 
-      <el-table :data="paginatedData as BusData[]" stripe style="width: 100%" v-loading="loading">
+      <el-table :data="paginatedData" stripe style="width: 100%" v-loading="loading">
         <el-table-column prop="location" label="所在地" width="80" />
-        <el-table-column label="状态" width="100">
+        <el-table-column label="状态" width="80">
           <template #default="scope">
             <el-tag :type="scope.row.availBus>0 ? 'success' : 'danger'">
               {{ scope.row.availBus>0 ? '有车' : '售空' }}

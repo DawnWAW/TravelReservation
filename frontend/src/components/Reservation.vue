@@ -55,7 +55,7 @@ const handleBusReservation = async () => {
   loading.value = true;
   try {
     // 调用API
-    const response = await travelApi.decrementBusAvailability(busData.value.location)
+    const response = await travelApi.bus.decrementBusAvailability(busData.value.location)
 
     if (response.success) {
       ElMessage.success('预约成功');

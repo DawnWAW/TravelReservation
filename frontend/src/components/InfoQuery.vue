@@ -80,7 +80,7 @@
                     :max="queryParams.max_price"
                     size="large">
                   <template #suffix>
-                    <span>RMB</span>
+                    <span>元</span>
                   </template>
                 </el-input-number>
               </el-form-item>
@@ -94,7 +94,7 @@
                     placeholder="最高价格"
                     size="large">
                   <template #suffix>
-                    <span>RMB</span>
+                    <span>元</span>
                   </template>
                 </el-input-number>
               </el-form-item>
@@ -168,7 +168,14 @@
 <script setup lang="ts">
 import {ref, reactive, inject, watch} from 'vue'
 import { Search, Refresh, Plus } from '@element-plus/icons-vue'
-import {QueryType, ReservationType, type BusData, type QueryParams, type TableData} from '../types/DataTypes.ts'
+import {
+  QueryType,
+  ReservationType,
+  type BusData,
+  type QueryParams,
+  type TableData,
+  type FlightData
+} from '../types/DataTypes.ts'
 import { travelApi } from '../api/travelApi.ts'
 import {type DataKeyType, DataKey} from "../types/keyTypes.ts";
 
@@ -256,7 +263,9 @@ const handleQuery = () => {
   emit('show',true);
 
   switch (props.queryType) {
-    case QueryType.FlightQuery:break;
+    case QueryType.FlightQuery:
+      handleFlightQuery();
+      break;
     case QueryType.BusQuery:
       handleBusQuery();
       break;
@@ -278,28 +287,51 @@ const noDataWarm = () => {
 
 // 巴士查询
 const handleBusQuery = async () => {
-  if (props.queryType===QueryType.BusQuery) {
-    let result;
-    if (queryParams.busLocation===''){
-      // 未输入参数,请求全部Bus信息
-      result = await travelApi.getAllBuses();
-    }
-    else{
-      // 按照参数搜索
-      result = await travelApi.searchBuses(queryParams.busLocation);
-    }
-
-    if (result.success) {
-      if ((result.data as BusData[]).length > 0) {
-        data.busData = result.data as BusData[];
-      }
-      else {
-        // 无查询结果
-        noDataWarm();
-      }
-    }
+  let result;
+  if (queryParams.busLocation===''){
+    // 未输入参数,请求全部Bus信息
+    result = await travelApi.bus.getAllBuses();
+  }
+  else{
+    // 按照参数搜索
+    result = await travelApi.bus.searchBuses(queryParams.busLocation);
   }
 
+  if (result.success) {
+    if ((result.data as BusData[]).length > 0) {
+      data.busData = result.data as BusData[];
+    }
+    else {
+      // 无查询结果
+      noDataWarm();
+    }
+  }
+}
+
+const handleFlightQuery = async () => {
+  let result;
+  if(queryParams.fromCity || queryParams.arivCity || queryParams.flightNum){
+     result = await travelApi.flight.advancedSearch(
+         {
+           flightNum: queryParams.flightNum,
+           fromCity: queryParams.fromCity,
+           arivCity: queryParams.arivCity,
+         }
+     )
+  }
+  else {
+    result = await travelApi.flight.getAllFlights();
+  }
+
+  if (result.success) {
+    if ((result.data as FlightData[]).length > 0) {
+      data.flightData = result.data as FlightData[];
+    }
+    else {
+      // 无查询结果
+      noDataWarm();
+    }
+  }
 }
 </script>
 

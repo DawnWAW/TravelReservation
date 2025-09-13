@@ -6,7 +6,7 @@ const emit = defineEmits<{
   selectionChange: [QueryType]
 }>()
 
-const queryType = ref<QueryType>(QueryType.BusQuery);
+const queryType = ref<QueryType>(QueryType.FlightQuery);
 watch(queryType,(newType) =>{
   emit('selectionChange',newType);
 })

@@ -1,12 +1,7 @@
 <script setup lang="ts">
-import {ref, provide, type InjectionKey} from 'vue'
+import {ref, provide} from 'vue'
 import {
   QueryType,
-  type BusData,
-  type CustomersData,
-  type FlightData,
-  type HotelData,
-  type ReservationData,
   type TableData,
   type AnyData
 } from '../types/DataTypes.ts'
@@ -18,7 +13,7 @@ import DataInsert from "./DataInsert.vue";
 import DataEdit from "./DataEdit.vue";
 import Reservation from "./Reservation.vue";
 
-const queryType = ref<QueryType>(QueryType.BusQuery);
+const queryType = ref<QueryType>(QueryType.FlightQuery);
 const handleSelect = (val: QueryType) => {
   queryType.value = val;
 }

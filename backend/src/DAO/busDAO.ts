@@ -1,4 +1,3 @@
-// data-access/BusDAO.ts
 import pool from '../database';
 import type { BusData } from '../types/dataTypes';
 

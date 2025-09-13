@@ -8,7 +8,6 @@ import {
   type HotelData,
   type AnyData
 } from "../types/DataTypes.ts"
-// import {type DataKeyType, DataKey} from "../types/keyTypes.ts";
 import {inject, ref, watch} from "vue";
 import {travelApi} from "../api/travelApi.ts"
 import {DataKey, type DataKeyType} from "../types/keyTypes.ts";
@@ -32,31 +31,39 @@ const busData = ref<BusData>({
   availBus: 0,
   totalBus: 10
 })
+
+const flightData = ref<FlightData>({
+  flightNum: '',
+  fromCity: '',
+  arivCity: '',
+  price: 0.00,
+  availSeat: 0,
+  totalSeat: 100
+})
+
 watch(()=>props.editingData,(newVal:AnyData)=>{
   if (!newVal) return;
   switch(props.queryType){
-    case QueryType.BusQuery:Object.assign(busData.value,newVal as BusData);
-    // case QueryType.FlightQuery:busData.value = newVal as BusData;
-    // case QueryType.BusQuery:busData.value = newVal as BusData;
-    // case QueryType.BusQuery:busData.value = newVal as BusData;
-    // case QueryType.BusQuery:busData.value = newVal as BusData;
+    case QueryType.BusQuery:
+      Object.assign(busData.value, newVal as BusData);
+      break;
+    case QueryType.FlightQuery:
+      Object.assign(flightData.value, newVal as FlightData);
+      break;
+      // 其他类型的处理...
   }
 })
 
 // Cancel
-
 const handleCancel = () => {
   emit('cancel',false)
 }
 
 // Edit
-
 const handleBusEdit = async () => {
   loading.value = true;
   try {
-    // 调用API添加巴士
-    const response = await travelApi.updateBus(busData.value);
-
+    const response = await travelApi.bus.updateBus(busData.value);
     if (response.success) {
       ElMessage.success('巴士数据修改成功');
       emit('cancel', false);
@@ -72,25 +79,49 @@ const handleBusEdit = async () => {
   }
 }
 
+const handleFlightEdit = async () => {
+  loading.value = true;
+  try {
+    const response = await travelApi.flight.updateFlight(flightData.value);
+    if (response.success) {
+      ElMessage.success('航班数据修改成功');
+      emit('cancel', false);
+      isNeedUpdate.value = true;
+    } else {
+      ElMessage.error(response.message || '修改航班数据失败');
+    }
+  } catch (error) {
+    console.error('修改航班数据出错:', error);
+    ElMessage.error('网络错误，请稍后重试');
+  } finally {
+    loading.value = false;
+  }
+}
+
 const handleEdit = () => {
   switch (props.queryType){
-    case QueryType.BusQuery: handleBusEdit();break;
-    case QueryType.FlightQuery: break;
-    case QueryType.HotelQuery: break;
-    case QueryType.CustomersQuery: break;
-    case QueryType.ReservationQuery: break;
-    default: break;
+    case QueryType.BusQuery:
+      handleBusEdit();
+      break;
+    case QueryType.FlightQuery:
+      handleFlightEdit();
+      break;
+    case QueryType.HotelQuery:
+      break;
+    case QueryType.CustomersQuery:
+      break;
+    case QueryType.ReservationQuery:
+      break;
+    default:
+      break;
   }
 }
 
 // Delete
-
 const handleBusDelete = async () => {
   loading.value = true;
   try {
-    // 调用API添加巴士
-    const response = await travelApi.deleteBus(busData.value.location);
-
+    const response = await travelApi.bus.deleteBus(busData.value.location);
     if (response.success) {
       ElMessage.success('巴士数据删除成功');
       emit('cancel', false);
@@ -106,24 +137,49 @@ const handleBusDelete = async () => {
   }
 }
 
-const handleDelete = () => {
-  switch (props.queryType){
-    case QueryType.BusQuery: handleBusDelete();break;
-    case QueryType.FlightQuery: break;
-    case QueryType.HotelQuery: break;
-    case QueryType.CustomersQuery: break;
-    case QueryType.ReservationQuery: break;
-    default: break;
+const handleFlightDelete = async () => {
+  loading.value = true;
+  try {
+    const response = await travelApi.flight.deleteFlight(flightData.value.flightNum);
+    if (response.success) {
+      ElMessage.success('航班数据删除成功');
+      emit('cancel', false);
+      isNeedUpdate.value = true;
+    } else {
+      ElMessage.error(response.message || '删除航班数据失败');
+    }
+  } catch (error) {
+    console.error('删除航班数据出错:', error);
+    ElMessage.error('网络错误，请稍后重试');
+  } finally {
+    loading.value = false;
   }
 }
 
-
+const handleDelete = () => {
+  switch (props.queryType){
+    case QueryType.BusQuery:
+      handleBusDelete();
+      break;
+    case QueryType.FlightQuery:
+      handleFlightDelete();
+      break;
+    case QueryType.HotelQuery:
+      break;
+    case QueryType.CustomersQuery:
+      break;
+    case QueryType.ReservationQuery:
+      break;
+    default:
+      break;
+  }
+}
 </script>
 
 <template>
   <el-dialog :model-value="showEdit" title="编辑数据" width="350" :before-close="handleCancel">
 
-<!--    BusEdit   -->
+    <!-- BusEdit -->
     <el-form
         v-if="queryType===QueryType.BusQuery"
         :model="busData"
@@ -150,9 +206,65 @@ const handleDelete = () => {
       </el-form-item>
     </el-form>
 
-
-
-
+    <!-- FlightEdit -->
+    <el-form
+        v-else-if="queryType === QueryType.FlightQuery"
+        :model="flightData"
+        label-width="100px"
+    >
+      <el-form-item label="航班号">
+        <el-input
+            v-model="flightData.flightNum"
+            style="width: 150px"
+            disabled
+        />
+      </el-form-item>
+      <el-form-item label="出发城市">
+        <el-input
+            v-model="flightData.fromCity"
+            style="width: 150px"
+            disabled
+        />
+      </el-form-item>
+      <el-form-item label="到达城市">
+        <el-input
+            v-model="flightData.arivCity"
+            style="width: 150px"
+            disabled
+        />
+      </el-form-item>
+      <el-form-item label="价格">
+        <el-input-number
+            v-model="flightData.price"
+            :step="100"
+            :min="0"
+            :precision="2"
+            controls-position="right"
+        >
+          <template #suffix>
+            <span>元</span>
+          </template>
+        </el-input-number>
+      </el-form-item>
+      <el-form-item label="可用座位">
+        <el-input-number
+            v-model="flightData.availSeat"
+            :step="1"
+            :min="0"
+            :max="flightData.totalSeat"
+            controls-position="right"
+        />
+      </el-form-item>
+      <el-form-item label="座位总数">
+        <el-input-number
+            v-model="flightData.totalSeat"
+            :step="10"
+            :min="1"
+            :max="1000"
+            controls-position="right"
+        />
+      </el-form-item>
+    </el-form>
 
     <template #footer>
       <div class="dialog-footer">
@@ -165,5 +277,9 @@ const handleDelete = () => {
 </template>
 
 <style scoped>
-
+.dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
 </style>
