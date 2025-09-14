@@ -1,4 +1,4 @@
-import pool from '../database';
+import pool from './database';
 import type { BusData } from '../types/dataTypes';
 
 export class BusDAO {

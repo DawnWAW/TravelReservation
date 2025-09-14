@@ -59,7 +59,7 @@ export interface HotelData {
     availRoom: number
 }
 // 用户信息
-export interface CustomersData {
+export interface CustomerData {
     customerName: string,
     customerId: string
 }
@@ -69,14 +69,14 @@ export interface ReservationData {
     reservationKey: string
 }
 // 定义联合类型
-export type AnyData = FlightData | BusData | HotelData | CustomersData | ReservationData | undefined ;
+export type AnyData = FlightData | BusData | HotelData | CustomerData | ReservationData | undefined ;
 
 // 定义表格数据类型
 export interface TableData {
     flightData: FlightData[],
     busData: BusData[],
     hotelData: HotelData[],
-    customerData: CustomersData[],
+    customerData: CustomerData[],
     reservationData: ReservationData[],
 }
 

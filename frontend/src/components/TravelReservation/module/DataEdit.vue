@@ -2,15 +2,15 @@
 import {
   QueryType,
   type BusData,
-  type CustomersData,
+  type CustomerData,
   type FlightData,
   type ReservationData,
   type HotelData,
   type AnyData
 } from "../../../types/DataTypes.ts"
 import {inject, ref, watch} from "vue";
-import {travelApi} from "../../../api/travelApi.ts"
-import {DataKey, type DataKeyType} from "../../../types/keyTypes.ts";
+import {api} from "../../../api/Api.ts"
+import {DataKey, type DataKeyType} from "../../../types/KeyTypes.ts";
 
 const props = defineProps<{
   queryType: QueryType,
@@ -73,7 +73,7 @@ const handleCancel = () => {
 const handleBusEdit = async () => {
   loading.value = true;
   try {
-    const response = await travelApi.bus.updateBus(busData.value);
+    const response = await api.bus.updateBus(busData.value);
     if (response.success) {
       ElMessage.success('巴士数据修改成功');
       emit('cancel', false);
@@ -92,7 +92,7 @@ const handleBusEdit = async () => {
 const handleFlightEdit = async () => {
   loading.value = true;
   try {
-    const response = await travelApi.flight.updateFlight(flightData.value);
+    const response = await api.flight.updateFlight(flightData.value);
     if (response.success) {
       ElMessage.success('航班数据修改成功');
       emit('cancel', false);
@@ -111,7 +111,7 @@ const handleFlightEdit = async () => {
 const handleHotelEdit = async () => {
   loading.value = true;
   try {
-    const response = await travelApi.hotel.updateHotel(hotelData.value);
+    const response = await api.hotel.updateHotel(hotelData.value);
     if (response.success) {
       ElMessage.success('酒店数据修改成功');
       emit('cancel', false);
@@ -151,7 +151,7 @@ const handleEdit = () => {
 const handleBusDelete = async () => {
   loading.value = true;
   try {
-    const response = await travelApi.bus.deleteBus(busData.value.location);
+    const response = await api.bus.deleteBus(busData.value.location);
     if (response.success) {
       ElMessage.success('巴士数据删除成功');
       emit('cancel', false);
@@ -170,7 +170,7 @@ const handleBusDelete = async () => {
 const handleFlightDelete = async () => {
   loading.value = true;
   try {
-    const response = await travelApi.flight.deleteFlight(flightData.value.flightNum);
+    const response = await api.flight.deleteFlight(flightData.value.flightNum);
     if (response.success) {
       ElMessage.success('航班数据删除成功');
       emit('cancel', false);
@@ -189,7 +189,7 @@ const handleFlightDelete = async () => {
 const handleHotelDelete = async () => {
   loading.value = true;
   try {
-    const response = await travelApi.hotel.deleteHotel(hotelData.value.location);
+    const response = await api.hotel.deleteHotel(hotelData.value.location);
     if (response.success) {
       ElMessage.success('酒店数据删除成功');
       emit('cancel', false);

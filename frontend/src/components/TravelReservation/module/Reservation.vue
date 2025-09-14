@@ -2,16 +2,16 @@
 import {
   QueryType,
   type BusData,
-  type CustomersData,
+  type CustomerData,
   type FlightData,
   type ReservationData,
   type HotelData,
   type AnyData
 } from "../../../types/DataTypes.ts"
-// import {type DataKeyType, DataKey} from "../types/keyTypes.ts";
+// import {type DataKeyType, DataKey} from "../types/KeyTypes.ts";
 import {inject, ref, watch} from "vue";
-import {travelApi} from "../../../api/travelApi.ts"
-import {DataKey, type DataKeyType} from "../../../types/keyTypes.ts";
+import {api} from "../../../api/Api.ts"
+import {DataKey, type DataKeyType} from "../../../types/KeyTypes.ts";
 
 const props = defineProps<{
   queryType: QueryType,
@@ -55,7 +55,7 @@ const handleBusReservation = async () => {
   loading.value = true;
   try {
     // 调用API
-    const response = await travelApi.bus.decrementBusAvailability(busData.value.location)
+    const response = await api.bus.decrementBusAvailability(busData.value.location)
 
     if (response.success) {
       ElMessage.success('预约成功');

@@ -182,8 +182,8 @@ import {
   type FlightData,
   type HotelData
 } from '../../../types/DataTypes.ts'
-import { travelApi } from '../../../api/travelApi.ts'
-import {type DataKeyType, DataKey} from "../../../types/keyTypes.ts";
+import { api } from '../../../api/Api.ts'
+import {type DataKeyType, DataKey} from "../../../types/KeyTypes.ts";
 
 // 传入参数
 const props = defineProps<{
@@ -296,11 +296,11 @@ const handleBusQuery = async () => {
   let result;
   if (queryParams.busLocation===''){
     // 未输入参数,请求全部Bus信息
-    result = await travelApi.bus.getAllBuses();
+    result = await api.bus.getAllBuses();
   }
   else{
     // 按照参数搜索
-    result = await travelApi.bus.searchBuses(queryParams.busLocation);
+    result = await api.bus.searchBuses(queryParams.busLocation);
   }
 
   if (result.success) {
@@ -318,7 +318,7 @@ const handleBusQuery = async () => {
 const handleFlightQuery = async () => {
   let result;
   if(queryParams.fromCity || queryParams.arivCity || queryParams.flightNum){
-    result = await travelApi.flight.advancedSearch(
+    result = await api.flight.advancedSearch(
         {
           flightNum: queryParams.flightNum,
           fromCity: queryParams.fromCity,
@@ -327,7 +327,7 @@ const handleFlightQuery = async () => {
     )
   }
   else {
-    result = await travelApi.flight.getAllFlights();
+    result = await api.flight.getAllFlights();
   }
 
   if (result.success) {
@@ -347,14 +347,14 @@ const handleHotelQuery = async () => {
 
   // 如果有搜索条件（位置或价格范围），使用高级搜索
   if (queryParams.hotelLocation || queryParams.min_price > 0 || queryParams.max_price < 1000) {
-    result = await travelApi.hotel.advancedSearch({
+    result = await api.hotel.advancedSearch({
       location: queryParams.hotelLocation,
       minPrice: queryParams.min_price,
       maxPrice: queryParams.max_price
     });
   } else {
     // 没有搜索条件，获取所有酒店
-    result = await travelApi.hotel.getAllHotels();
+    result = await api.hotel.getAllHotels();
   }
 
   if (result.success) {

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { type BusData, type FlightData, type HotelData, QueryType } from "../../../types/DataTypes.ts"
-import { type DataKeyType, DataKey } from "../../../types/keyTypes.ts";
+import { type DataKeyType, DataKey } from "../../../types/KeyTypes.ts";
 import { inject, reactive, ref, watch } from "vue";
-import { travelApi } from "../../../api/travelApi.ts"
+import { api } from "../../../api/Api.ts"
 import type { FormInstance, FormRules } from "element-plus";
 import { ElMessage } from "element-plus";
 
@@ -200,7 +200,7 @@ const handleBusInsert = async () => {
   }
   loading.value = true;
   try {
-    const response = await travelApi.bus.addBus(busData);
+    const response = await api.bus.addBus(busData);
 
     if (response.success) {
       ElMessage.success('巴士数据添加成功');
@@ -229,7 +229,7 @@ const handleFlightInsert = async () => {
   }
   loading.value = true;
   try {
-    const response = await travelApi.flight.addFlight(flightData);
+    const response = await api.flight.addFlight(flightData);
 
     if (response.success) {
       ElMessage.success('航班数据添加成功');
@@ -258,7 +258,7 @@ const handleHotelInsert = async () => {
   }
   loading.value = true;
   try {
-    const response = await travelApi.hotel.addHotel(hotelData);
+    const response = await api.hotel.addHotel(hotelData);
 
     if (response.success) {
       ElMessage.success('酒店数据添加成功');

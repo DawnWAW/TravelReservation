@@ -5,7 +5,7 @@ import {
   type TableData,
   type AnyData
 } from '../../types/DataTypes.ts'
-import {DataKey} from "../../types/keyTypes.ts";
+import {DataKey} from "../../types/KeyTypes.ts";
 import ModuleSelect from "./module/ModuleSelect.vue";
 import InfoQuery from "./module/InfoQuery.vue";
 import ResultTable from "./module/ResultTable.vue";
