@@ -113,7 +113,7 @@
           <el-col :span="20">
             <el-form-item label="用户名">
               <el-input
-                  v-model="queryParams.customer_name"
+                  v-model="queryParams.customerName"
                   placeholder="请输入用户名"
                   clearable
               />
@@ -128,7 +128,7 @@
           <el-col :span="20">
             <el-form-item label="预约人">
               <el-input
-                  v-model="queryParams.reservation_owner"
+                  v-model="queryParams.reservationOwner"
                   placeholder="请输入预约人名称"
                   clearable
               />
@@ -138,7 +138,7 @@
         <el-row :gutter="10">
           <el-col :span="20">
             <el-form-item label="预约类型">
-              <el-checkbox-group v-model="queryParams.reservation_type">
+              <el-checkbox-group v-model="queryParams.reservationType">
                 <el-checkbox
                     v-for="rt in ReservationType"
                     :value="rt.valueOf()"
@@ -180,7 +180,7 @@ import {
   type QueryParams,
   type TableData,
   type FlightData,
-  type HotelData
+  type HotelData, type CustomerData
 } from '../../../types/DataTypes.ts'
 import { api } from '../../../api/Api.ts'
 import {type DataKeyType, DataKey} from "../../../types/KeyTypes.ts";
@@ -211,11 +211,11 @@ const queryParams = reactive<QueryParams>({
   min_price: 0,
 
   // 用户
-  customer_name: '',
+  customerName: '',
 
   // 预约
-  reservation_owner: '',
-  reservation_type: [] as Array<ReservationType>,
+  reservationOwner: '',
+  reservationType: [] as Array<ReservationType>,
 })
 const data = reactive<TableData>({
   busData: [],
@@ -276,7 +276,9 @@ const handleQuery = () => {
     case QueryType.HotelQuery:
       handleHotelQuery();
       break;
-    case QueryType.CustomersQuery:break;
+    case QueryType.CustomersQuery:
+      handleCustomerQuery();
+      break;
     case QueryType.ReservationQuery:break;
   }
   updateData(data)
@@ -361,6 +363,28 @@ const handleHotelQuery = async () => {
     if ((result.data as HotelData[]).length > 0) {
       data.hotelData = result.data as HotelData[];
     } else {
+      // 无查询结果
+      noDataWarm();
+    }
+  }
+}
+
+const handleCustomerQuery = async () => {
+  let result;
+  if (queryParams.customerName===''){
+    // 未输入参数,请求全部用户信息
+    result = await api.customer.getAllCustomers();
+  }
+  else{
+    // 按照参数搜索
+    result = await api.customer.searchCustomers(queryParams.customerName);
+  }
+
+  if (result.success) {
+    if ((result.data as CustomerData[]).length > 0) {
+      data.customerData = result.data as CustomerData[];
+    }
+    else {
       // 无查询结果
       noDataWarm();
     }

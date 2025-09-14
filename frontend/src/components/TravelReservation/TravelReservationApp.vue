@@ -77,7 +77,7 @@ provide(DataKey,{
     <div class="query-header">
       <h2>预约查询</h2>
       <div class="user-info">
-        <span>欢迎，{{ authStore.getUserName }}</span>
+        <span>欢迎，{{ authStore.getCustomerName }}</span>
         <el-button @click="handleLogout"  class="logout-btn">退出登录</el-button>
       </div>
     </div>
@@ -153,6 +153,7 @@ provide(DataKey,{
   display: flex;
   align-items: center;
   gap: 15px;
+  color: #535bf2;
 }
 
 .logout-btn {

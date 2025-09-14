@@ -1,10 +1,17 @@
 <script setup lang="ts">
-import { type BusData, type FlightData, type HotelData, QueryType } from "../../../types/DataTypes.ts"
+import { type BusData, type FlightData, type HotelData, QueryType, type CustomerData } from "../../../types/DataTypes.ts"
 import { type DataKeyType, DataKey } from "../../../types/KeyTypes.ts";
 import { inject, reactive, ref, watch } from "vue";
 import { api } from "../../../api/Api.ts"
-import type { FormInstance, FormRules } from "element-plus";
+import type { FormInstance} from "element-plus";
 import { ElMessage } from "element-plus";
+// 导入外部验证规则
+import {
+  busRules,
+  flightRules,
+  hotelRules,
+  customerRules
+} from "../../../rules/DataInsertRules.ts";
 
 const props = defineProps<{
   queryType: QueryType,
@@ -20,6 +27,7 @@ const loading = ref(false);
 const busFormRef = ref<FormInstance>();
 const flightFormRef = ref<FormInstance>();
 const hotelFormRef = ref<FormInstance>();
+const customerFormRef = ref<FormInstance>(); // 添加客户表单引用
 
 // 巴士表单数据
 const busData = reactive<BusData>({
@@ -47,59 +55,12 @@ const hotelData = reactive<HotelData>({
   totalRoom: 50
 })
 
-// 表单验证规则
-const busRules = reactive<FormRules>({
-  location:[{
-    required: true, message: '地点为必填项', trigger: 'blur'},
-    { min: 2, max: 20, message: '长度在2到20个字符', trigger: 'blur' }
-  ],
+// 客户表单数据
+const customerData = reactive<CustomerData>({
+  customerId: '',
+  customerName: '',
+  // 根据CustomerApi.ts中的API，可能需要其他字段
 })
-
-const flightRules = reactive<FormRules>({
-  flightNum: [
-    { required: true, message: '航班号为必填项', trigger: 'blur' },
-    { min: 2, max: 20, message: '航班号长度在2到20个字符', trigger: 'blur' }
-  ],
-  fromCity: [
-    { required: true, message: '出发城市为必填项', trigger: 'blur' },
-    { min: 2, max: 20, message: '长度在2到20个字符', trigger: 'blur' }
-  ],
-  arivCity: [
-    { required: true, message: '到达城市为必填项', trigger: 'blur' },
-    { min: 2, max: 20, message: '长度在2到20个字符', trigger: 'blur' }
-  ],
-  price: [
-    { required: true, message: '价格为必填项', trigger: 'blur' },
-    { type: 'number', min: 0, message: '价格不能为负数', trigger: 'blur' }
-  ],
-  totalSeat: [
-    { required: true, message: '座位总数为必填项', trigger: 'blur' },
-    { type: 'number', min: 1, message: '座位总数至少为1', trigger: 'blur' }
-  ],
-  availSeat: [
-    { required: true, message: '可用座位为必填项', trigger: 'blur' },
-    { type: 'number', min: 0, message: '可用座位至少为0', trigger: 'blur' }
-  ]
-});
-
-const hotelRules = reactive<FormRules>({
-  location: [
-    { required: true, message: '位置为必填项', trigger: 'blur' },
-    { min: 2, max: 20, message: '长度在2到20个字符', trigger: 'blur' }
-  ],
-  price: [
-    { required: true, message: '价格为必填项', trigger: 'blur' },
-    { type: 'number', min: 0, message: '价格不能为负数', trigger: 'blur' }
-  ],
-  totalRoom: [
-    { required: true, message: '房间总数为必填项', trigger: 'blur' },
-    { type: 'number', min: 1, message: '房间总数至少为1', trigger: 'blur' }
-  ],
-  availRoom: [
-    { required: true, message: '可用房间为必填项', trigger: 'blur' },
-    { type: 'number', min: 0, message: '可用房间至少为0', trigger: 'blur' }
-  ]
-});
 
 const { isNeedUpdate } = inject<DataKeyType>(DataKey) as DataKeyType;
 
@@ -148,6 +109,17 @@ const resetHotelFormData = (formRef: FormInstance | undefined) => {
   }
 }
 
+// 重置客户表单数据
+const resetCustomerFormData = (formRef: FormInstance | undefined) => {
+  customerData.customerId = '';
+  customerData.customerName = '';
+
+  // 清除验证状态
+  if (formRef) {
+    formRef.resetFields();
+  }
+}
+
 // 根据查询类型重置表单
 const resetFormData = () => {
   switch (props.queryType) {
@@ -161,6 +133,8 @@ const resetFormData = () => {
       resetHotelFormData(hotelFormRef.value);
       break;
     case QueryType.CustomersQuery:
+      resetCustomerFormData(customerFormRef.value);
+      break;
     case QueryType.ReservationQuery:
       // 其他类型的重置逻辑
       break;
@@ -178,9 +152,8 @@ const handleInsert = () => {
     case QueryType.HotelQuery:
       handleHotelInsert();
       break;
-    case QueryType.HotelQuery:
-      break;
     case QueryType.CustomersQuery:
+      handleCustomerInsert();
       break;
     case QueryType.ReservationQuery:
       break;
@@ -270,6 +243,35 @@ const handleHotelInsert = async () => {
     }
   } catch (error) {
     console.error('添加酒店数据出错:', error);
+    ElMessage.error('网络错误，请稍后重试');
+  } finally {
+    loading.value = false;
+  }
+}
+
+// 提交客户表单数据
+const handleCustomerInsert = async () => {
+  if (!customerFormRef.value) return;
+  const valid = await customerFormRef.value.validate().catch(() => false);
+
+  if (!valid) {
+    ElMessage.error('请填写正确的客户数据');
+    return;
+  }
+  loading.value = true;
+  try {
+    const response = await api.customer.addCustomer(customerData);
+
+    if (response.success) {
+      ElMessage.success('客户数据添加成功');
+      resetCustomerFormData(customerFormRef.value);
+      emit('cancel', false);
+      isNeedUpdate.value = true;
+    } else {
+      ElMessage.error(response.message || '添加客户数据失败');
+    }
+  } catch (error) {
+    console.error('添加客户数据出错:', error);
     ElMessage.error('网络错误，请稍后重试');
   } finally {
     loading.value = false;
@@ -428,6 +430,30 @@ watch(() => props.showInsert, (newVal) => {
             :min="1"
             :max="500"
             controls-position="right"
+        />
+      </el-form-item>
+    </el-form>
+
+    <!-- 客户表单 -->
+    <el-form
+        ref="customerFormRef"
+        :model="customerData"
+        :rules="customerRules"
+        v-else-if="queryType === QueryType.CustomersQuery"
+        label-width="100px"
+    >
+      <el-form-item label="客户姓名" prop="customerName">
+        <el-input
+            v-model="customerData.customerName"
+            placeholder="请输入客户姓名"
+            clearable
+        />
+      </el-form-item>
+      <el-form-item label="客户ID" prop="customerId">
+        <el-input
+            v-model="customerData.customerId"
+            placeholder="请输入客户ID"
+            clearable
         />
       </el-form-item>
     </el-form>

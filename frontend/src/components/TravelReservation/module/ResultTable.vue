@@ -233,9 +233,17 @@ const getReservationTagType = (type:string) => {
       <el-table :data="paginatedData" stripe style="width: 100%" v-loading="loading">
         <el-table-column prop="customerName" label="用户名" width="200"/>
         <el-table-column prop="customerId" label="用户ID" width="200"/>
-        <el-table-column label="操作" width="120" fixed="right">
-          <template #default>
-            <el-button size="large" type="primary" link>编辑</el-button>
+        <el-table-column label="操作" width="200" fixed="right">
+          <template #default="scope">
+            <el-button
+                size="large"
+                type="primary"
+                link
+                :icon="Edit"
+                @click="handleEdit(scope.row as AnyData)"
+            >
+              编辑
+            </el-button>
           </template>
         </el-table-column>
       </el-table>

@@ -11,6 +11,7 @@ import {
 import {inject, ref, watch} from "vue";
 import {api} from "../../../api/Api.ts"
 import {DataKey, type DataKeyType} from "../../../types/KeyTypes.ts";
+import { ElMessage } from "element-plus";
 
 const props = defineProps<{
   queryType: QueryType,
@@ -48,6 +49,12 @@ const hotelData = ref<HotelData>({
   totalRoom: 50
 })
 
+// 添加客户表单数据
+const customerData = ref<CustomerData>({
+  customerId: '',
+  customerName: '',
+})
+
 watch(()=>props.editingData,(newVal:AnyData)=>{
   if (!newVal) return;
   switch(props.queryType){
@@ -59,6 +66,9 @@ watch(()=>props.editingData,(newVal:AnyData)=>{
       break;
     case QueryType.HotelQuery:
       Object.assign(hotelData.value, newVal as HotelData);
+      break;
+    case QueryType.CustomersQuery:
+      Object.assign(customerData.value, newVal as CustomerData);
       break;
       // 其他类型的处理...
   }
@@ -127,6 +137,26 @@ const handleHotelEdit = async () => {
   }
 }
 
+// 添加客户编辑函数
+const handleCustomerEdit = async () => {
+  loading.value = true;
+  try {
+    const response = await api.customer.updateCustomer(customerData.value);
+    if (response.success) {
+      ElMessage.success('客户信息修改成功');
+      emit('cancel', false);
+      isNeedUpdate.value = true;
+    } else {
+      ElMessage.error(response.message || '修改客户信息失败');
+    }
+  } catch (error) {
+    console.error('修改客户信息出错:', error);
+    ElMessage.error('网络错误，请稍后重试');
+  } finally {
+    loading.value = false;
+  }
+}
+
 const handleEdit = () => {
   switch (props.queryType){
     case QueryType.BusQuery:
@@ -139,6 +169,7 @@ const handleEdit = () => {
       handleHotelEdit();
       break;
     case QueryType.CustomersQuery:
+      handleCustomerEdit();
       break;
     case QueryType.ReservationQuery:
       break;
@@ -205,6 +236,26 @@ const handleHotelDelete = async () => {
   }
 }
 
+// 添加客户删除函数
+const handleCustomerDelete = async () => {
+  loading.value = true;
+  try {
+    const response = await api.customer.deleteCustomer(customerData.value.customerId);
+    if (response.success) {
+      ElMessage.success('客户数据删除成功');
+      emit('cancel', false);
+      isNeedUpdate.value = true;
+    } else {
+      ElMessage.error(response.message || '删除客户数据失败');
+    }
+  } catch (error) {
+    console.error('删除客户数据出错:', error);
+    ElMessage.error('网络错误，请稍后重试');
+  } finally {
+    loading.value = false;
+  }
+}
+
 const handleDelete = () => {
   switch (props.queryType){
     case QueryType.BusQuery:
@@ -217,6 +268,7 @@ const handleDelete = () => {
       handleHotelDelete();
       break;
     case QueryType.CustomersQuery:
+      handleCustomerDelete();
       break;
     case QueryType.ReservationQuery:
       break;
@@ -358,6 +410,28 @@ const handleDelete = () => {
             :min="1"
             :max="500"
             controls-position="right"
+        />
+      </el-form-item>
+    </el-form>
+
+    <!-- CustomerEdit -->
+    <el-form
+        v-else-if="queryType === QueryType.CustomersQuery"
+        :model="customerData"
+        label-width="100px"
+    >
+      <el-form-item label="客户姓名">
+        <el-input
+            v-model="customerData.customerName"
+            style="width: 150px"
+            disabled
+        />
+      </el-form-item>
+      <el-form-item label="客户ID">
+        <el-input
+            v-model="customerData.customerId"
+            style="width: 150px"
+            placeholder="请输入客户ID"
         />
       </el-form-item>
     </el-form>

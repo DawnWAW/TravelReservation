@@ -28,11 +28,11 @@ export interface QueryParams {
     min_price: number,
 
     // 用户
-    customer_name: string,
+    customerName: string,
 
     // 预约
-    reservation_owner: string,
-    reservation_type: Array<ReservationType>,
+    reservationOwner: string,
+    reservationType: Array<ReservationType>,
 }
 
 // 航班
@@ -87,4 +87,10 @@ export interface ApiResponse<T = any> {
     data?: T;
     count?: number;
     error?: string;
+}
+
+export interface User {
+    customerId: string
+    customerName: string
+    rememberMe: boolean
 }
