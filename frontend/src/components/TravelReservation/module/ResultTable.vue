@@ -1,6 +1,6 @@
 <script setup lang="ts">
 
-import {QueryType, ReservationType, type TableData, type AnyData} from "../types/DataTypes.ts";
+import {QueryType, ReservationType, type TableData, type AnyData} from "../../../types/DataTypes.ts";
 import {Edit, Ticket} from "@element-plus/icons-vue";
 import {computed, ref} from "vue";
 

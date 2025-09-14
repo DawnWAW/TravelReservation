@@ -8,8 +8,8 @@ export {}
 /* prettier-ignore */
 declare module 'vue' {
   export interface GlobalComponents {
-    DataEdit: typeof import('./src/components/DataEdit.vue')['default']
-    DataInsert: typeof import('./src/components/DataInsert.vue')['default']
+    DataEdit: typeof import('./src/components/TravelReservation/module/DataEdit.vue')['default']
+    DataInsert: typeof import('./src/components/TravelReservation/module/DataInsert.vue')['default']
     ElButton: typeof import('element-plus/es')['ElButton']
     ElCheckbox: typeof import('element-plus/es')['ElCheckbox']
     ElCheckboxGroup: typeof import('element-plus/es')['ElCheckboxGroup']
@@ -27,12 +27,15 @@ declare module 'vue' {
     ElTable: typeof import('element-plus/es')['ElTable']
     ElTableColumn: typeof import('element-plus/es')['ElTableColumn']
     ElTag: typeof import('element-plus/es')['ElTag']
-    HelloWorld: typeof import('./src/components/HelloWorld.vue')['default']
-    InfoQuery: typeof import('./src/components/InfoQuery.vue')['default']
-    ModuleSelect: typeof import('./src/components/ModuleSelect.vue')['default']
-    Reservation: typeof import('./src/components/Reservation.vue')['default']
-    ResultTable: typeof import('./src/components/ResultTable.vue')['default']
-    TravelReservationApp: typeof import('./src/components/TravelReservationApp.vue')['default']
+    HelloWorld: typeof import('./src/components/TravelReservation/module/HelloWorld.vue')['default']
+    InfoQuery: typeof import('./src/components/TravelReservation/module/InfoQuery.vue')['default']
+    Login: typeof import('./src/components/login/Login.vue')['default']
+    ModuleSelect: typeof import('./src/components/TravelReservation/module/ModuleSelect.vue')['default']
+    Reservation: typeof import('./src/components/TravelReservation/module/Reservation.vue')['default']
+    ResultTable: typeof import('./src/components/TravelReservation/module/ResultTable.vue')['default']
+    RouterLink: typeof import('vue-router')['RouterLink']
+    RouterView: typeof import('vue-router')['RouterView']
+    TravelReservationApp: typeof import('./src/components/TravelReservation/TravelReservationApp.vue')['default']
   }
   export interface GlobalDirectives {
     vLoading: typeof import('element-plus/es')['ElLoadingDirective']

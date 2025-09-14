@@ -181,9 +181,9 @@ import {
   type TableData,
   type FlightData,
   type HotelData
-} from '../types/DataTypes.ts'
-import { travelApi } from '../api/travelApi.ts'
-import {type DataKeyType, DataKey} from "../types/keyTypes.ts";
+} from '../../../types/DataTypes.ts'
+import { travelApi } from '../../../api/travelApi.ts'
+import {type DataKeyType, DataKey} from "../../../types/keyTypes.ts";
 
 // 传入参数
 const props = defineProps<{

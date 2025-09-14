@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { type BusData, type FlightData, type HotelData, QueryType } from "../types/DataTypes.ts"
-import { type DataKeyType, DataKey } from "../types/keyTypes.ts";
+import { type BusData, type FlightData, type HotelData, QueryType } from "../../../types/DataTypes.ts"
+import { type DataKeyType, DataKey } from "../../../types/keyTypes.ts";
 import { inject, reactive, ref, watch } from "vue";
-import { travelApi } from "../api/travelApi.ts"
+import { travelApi } from "../../../api/travelApi.ts"
 import type { FormInstance, FormRules } from "element-plus";
 import { ElMessage } from "element-plus";
 

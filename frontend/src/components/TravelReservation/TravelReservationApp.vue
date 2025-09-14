@@ -4,14 +4,24 @@ import {
   QueryType,
   type TableData,
   type AnyData
-} from '../types/DataTypes.ts'
-import {DataKey} from "../types/keyTypes.ts";
-import ModuleSelect from "./ModuleSelect.vue";
-import InfoQuery from "./InfoQuery.vue";
-import ResultTable from "./ResultTable.vue";
-import DataInsert from "./DataInsert.vue";
-import DataEdit from "./DataEdit.vue";
-import Reservation from "./Reservation.vue";
+} from '../../types/DataTypes.ts'
+import {DataKey} from "../../types/keyTypes.ts";
+import ModuleSelect from "./module/ModuleSelect.vue";
+import InfoQuery from "./module/InfoQuery.vue";
+import ResultTable from "./module/ResultTable.vue";
+import DataInsert from "./module/DataInsert.vue";
+import DataEdit from "./module/DataEdit.vue";
+import Reservation from "./module/Reservation.vue";
+import { useRouter } from 'vue-router'
+import { useAuthStore } from '../../stores/authStore'
+
+// 使用Pinia store
+const authStore = useAuthStore()
+const router = useRouter()
+const handleLogout = () => {
+  authStore.logout()
+  router.push({ name: 'Login' })
+}
 
 const queryType = ref<QueryType>(QueryType.FlightQuery);
 const handleSelect = (val: QueryType) => {
@@ -66,6 +76,10 @@ provide(DataKey,{
   <div class="query-container">
     <div class="query-header">
       <h2>预约查询</h2>
+      <div class="user-info">
+        <span>欢迎，{{ authStore.getUserName }}</span>
+        <el-button @click="handleLogout"  class="logout-btn">退出登录</el-button>
+      </div>
     </div>
 
 <!--    模块选择    -->
@@ -127,9 +141,31 @@ provide(DataKey,{
 }
 
 .query-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
   margin-bottom: 20px;
   padding-bottom: 15px;
   border-bottom: 1px solid #ebeef5;
+}
+
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.logout-btn {
+  padding: 8px 16px;
+  background-color: #f56c6c;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.logout-btn:hover {
+  background-color: #e65c5c;
 }
 
 .query-header h2 {

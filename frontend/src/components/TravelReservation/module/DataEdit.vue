@@ -7,10 +7,10 @@ import {
   type ReservationData,
   type HotelData,
   type AnyData
-} from "../types/DataTypes.ts"
+} from "../../../types/DataTypes.ts"
 import {inject, ref, watch} from "vue";
-import {travelApi} from "../api/travelApi.ts"
-import {DataKey, type DataKeyType} from "../types/keyTypes.ts";
+import {travelApi} from "../../../api/travelApi.ts"
+import {DataKey, type DataKeyType} from "../../../types/keyTypes.ts";
 
 const props = defineProps<{
   queryType: QueryType,

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 
-import {QueryType} from "../types/DataTypes.ts";
+import {QueryType} from "../../../types/DataTypes.ts";
 import {ref,watch} from "vue";
 const emit = defineEmits<{
   selectionChange: [QueryType]
