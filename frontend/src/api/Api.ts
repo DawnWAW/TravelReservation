@@ -1,8 +1,9 @@
 // src/api/api.ts
-import { busApi } from './BusApi.ts';
-import { flightApi } from './FlightApi.ts';
-import { hotelApi } from './HotelApi.ts';
-import { customerApi } from './CustomerApi.ts';
+import { busApi } from './module/BusApi.ts';
+import { flightApi } from './module/FlightApi.ts';
+import { hotelApi } from './module/HotelApi.ts';
+import { customerApi } from './module/CustomerApi.ts';
+import { reservationApi } from './module/ReservationApi.ts';
 // 主API聚合类
 class TravelApiClient {
     // 巴士相关API
@@ -10,7 +11,7 @@ class TravelApiClient {
     readonly flight = flightApi;
     readonly hotel = hotelApi;
     readonly customer = customerApi;
-    // readonly reservation = reservationApi;
+    readonly reservation = reservationApi;
 
     constructor() {
         // 可以在这里进行一些全局初始化

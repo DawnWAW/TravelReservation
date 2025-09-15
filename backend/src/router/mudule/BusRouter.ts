@@ -1,7 +1,7 @@
 // routes/buses.ts
 import express from 'express';
-import { BusService } from '../service/BusService';
-import type { BusData } from '../types/dataTypes';
+import { BusService } from '../../service';
+import type { BusData } from '../../types/dataTypes';
 
 const router = express.Router();
 

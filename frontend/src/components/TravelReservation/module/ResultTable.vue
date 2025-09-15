@@ -1,8 +1,16 @@
 <script setup lang="ts">
 
-import {QueryType, ReservationType, type TableData, type AnyData} from "../../../types/DataTypes.ts";
-import {Edit, Ticket} from "@element-plus/icons-vue";
-import {computed, ref} from "vue";
+import {
+  QueryType,
+  ReservationType,
+  type TableData,
+  type AnyData,
+  type ReservationData
+} from "../../../types/DataTypes.ts";
+import {Edit, Ticket, CloseBold} from "@element-plus/icons-vue";
+import {computed, watch, inject, ref} from "vue";
+import { api } from "../../../api/Api.ts"
+import {DataKey, type DataKeyType} from "../../../types/KeyTypes.ts";
 
 const props = defineProps<{
   queryType: QueryType,
@@ -18,7 +26,9 @@ const emit = defineEmits<{
 
 const currentPage = ref(1)
 const pageSize = ref(5)
-
+watch(()=>props.queryType, ()=>{
+  currentPage.value = 1;
+})
 const paginatedData = computed(()=>{
   const start = (currentPage.value - 1) * pageSize.value;
   const end = start + pageSize.value;
@@ -38,6 +48,44 @@ const handleEdit = (rowData : AnyData) => {
 const handleReservation = (rowData : AnyData) => {
   emit('reservation',true,rowData)
 }
+const {isNeedUpdate} = inject<DataKeyType>(DataKey) as DataKeyType;
+// 处理取消预约
+const handleCancelReservation = async (reservation: ReservationData) => {
+  if(!reservation) return;
+  try {
+    // 确认对话框
+    await ElMessageBox.confirm(
+        `确定要取消 ${reservation.customerName} 的${ReservationType.getTypeName(reservation.reservationType)}预约${reservation.reservationKey}吗？`,
+        '取消预约确认',
+        {
+          confirmButtonText: '确定',
+          cancelButtonText: '取消',
+          type: 'warning',
+        }
+    );
+
+    // 调用API取消预约
+    const response = await api.reservation.cancelReservation(reservation.reservationKey);
+
+    if (response.success) {
+      ElMessage.success('预约取消成功');
+      // 让父组件重新获取数据
+      isNeedUpdate.value = true;
+    } else {
+      ElMessage.error(response.message || '取消预约失败');
+    }
+  } catch (error: any) {
+    if (error === 'cancel') {
+      // 用户点击了取消
+      ElMessage.info('已取消操作');
+    } else {
+      // 其他错误
+      console.error('取消预约失败:', error);
+      ElMessage.error(error.response?.data?.message || '取消预约失败，请重试');
+    }
+  } finally {
+  }
+}
 
 // 处理分页变化
 const handlePageChange = (page: number) => {
@@ -45,11 +93,11 @@ const handlePageChange = (page: number) => {
 }
 
 // 获取预订类型标签样式
-const getReservationTagType = (type:string) => {
+const getReservationTagType = (type:number) => {
   switch(type) {
-    case 'Flight': return 'primary';
-    case 'Bus': return 'success';
-    case 'Hotel': return 'warning';
+    case 1: return 'primary';
+    case 2: return 'success';
+    case 3: return 'warning';
     default: return 'info';
   }
 };
@@ -266,18 +314,27 @@ const getReservationTagType = (type:string) => {
       </div>
 
       <el-table :data="paginatedData" stripe style="width: 100%" v-loading="loading">
-        <el-table-column prop="customerName" label="用户名" width="200" />
+        <el-table-column prop="customerName" label="用户名" width="100" />
         <el-table-column prop="reservationType" label="预约类型" min-width="100">
           <template #default="scope">
             <el-tag :type="getReservationTagType(scope.row.reservationType)">
-              {{ ReservationType[scope.row.reservationType] }}
+              {{ ReservationType.getTypeName(scope.row.reservationType) }}
             </el-tag>
           </template>
         </el-table-column>
+<!--        TODO: 提供信息预览      -->
         <el-table-column prop="reservationKey" label="预约码" width="200" />
-        <el-table-column label="操作" width="120" fixed="right">
-          <template #default>
-            <el-button size="large" type="primary" link>编辑</el-button>
+        <el-table-column label="操作" width="200" fixed="right">
+          <template #default="scope">
+            <el-button
+                size="large"
+                type="danger"
+                link
+                :icon="CloseBold"
+                @click="handleCancelReservation(scope.row as ReservationData)"
+            >
+              取消预约
+            </el-button>
           </template>
         </el-table-column>
       </el-table>

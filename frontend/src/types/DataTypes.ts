@@ -7,10 +7,18 @@ export enum QueryType {
     ReservationQuery = '预约查询'
 }
 // 预约类型
-export enum ReservationType {
-    Flight = '航班',
-    Bus = '巴士',
-    Hotel = '酒店'
+export const ReservationType = {
+    Flight:1,
+    Bus:2,
+    Hotel:3,
+    getTypeName:(index:number):string=>{
+        switch (index) {
+            case 1:return '航班';
+            case 2:return '巴士';
+            case 3:return '酒店';
+            default: return 'null';
+        }
+    }
 }
 // 定义查询参数类型
 export interface QueryParams {
@@ -32,7 +40,7 @@ export interface QueryParams {
 
     // 预约
     reservationOwner: string,
-    reservationType: Array<ReservationType>,
+    reservationType: Array<number>,
 }
 
 // 航班
@@ -65,7 +73,7 @@ export interface CustomerData {
 }
 export interface ReservationData {
     customerName: string,
-    reservationType: string,
+    reservationType: number,
     reservationKey: string
 }
 // 定义联合类型

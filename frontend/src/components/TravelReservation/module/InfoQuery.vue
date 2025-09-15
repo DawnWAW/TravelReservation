@@ -140,9 +140,9 @@
             <el-form-item label="预约类型">
               <el-checkbox-group v-model="queryParams.reservationType">
                 <el-checkbox
-                    v-for="rt in ReservationType"
-                    :value="rt.valueOf()"
-                    :label="rt.valueOf()"
+                    v-for="(rt) in [1,2,3]"
+                    :value="rt"
+                    :label="ReservationType.getTypeName(rt)"
                     name="type">
                 </el-checkbox>
               </el-checkbox-group>
@@ -161,7 +161,8 @@
           <el-icon><Refresh /></el-icon>
           重置
         </el-button>
-        <el-button @click="emit('insert',true)" type="success">
+        <el-button @click="emit('insert',true)" type="success"
+                   v-show="props.queryType!==QueryType.ReservationQuery">
           <el-icon><Plus /></el-icon>
           新增数据
         </el-button>
@@ -180,10 +181,13 @@ import {
   type QueryParams,
   type TableData,
   type FlightData,
-  type HotelData, type CustomerData
+  type HotelData,
+  type CustomerData,
+  type ReservationData,
 } from '../../../types/DataTypes.ts'
 import { api } from '../../../api/Api.ts'
 import {type DataKeyType, DataKey} from "../../../types/KeyTypes.ts";
+import {useAuthStore} from "../../../stores/authStore.ts";
 
 // 传入参数
 const props = defineProps<{
@@ -196,6 +200,7 @@ const emit = defineEmits<{
   insert: [boolean]
 }>()
 
+const authStore = useAuthStore();
 const queryParams = reactive<QueryParams>({
   // 航班查询
   flightNum: '',
@@ -214,8 +219,8 @@ const queryParams = reactive<QueryParams>({
   customerName: '',
 
   // 预约
-  reservationOwner: '',
-  reservationType: [] as Array<ReservationType>,
+  reservationOwner: authStore.getCustomerName,
+  reservationType: [],
 })
 const data = reactive<TableData>({
   busData: [],
@@ -250,11 +255,11 @@ const handleReset = () => {
     max_price: 1000,
 
     // 用户
-    customer_name: '',
+    customerName: '',
 
     // 预约
-    reservation_owner: '',
-    reservation_type: [] as Array<ReservationType>,
+    reservationOwner: authStore.getCustomerName,
+    reservationType: [],
   })
 
   emit('show',false);
@@ -279,7 +284,9 @@ const handleQuery = () => {
     case QueryType.CustomersQuery:
       handleCustomerQuery();
       break;
-    case QueryType.ReservationQuery:break;
+    case QueryType.ReservationQuery:
+      handleReservationQuery();
+      break;
   }
   updateData(data)
   emit('load',false);
@@ -313,6 +320,8 @@ const handleBusQuery = async () => {
       // 无查询结果
       noDataWarm();
     }
+  }else {
+    ElMessage.error('查询巴士失败: ' + (result.message || ''));
   }
 }
 
@@ -340,6 +349,8 @@ const handleFlightQuery = async () => {
       // 无查询结果
       noDataWarm();
     }
+  } else {
+    ElMessage.error('查询航班失败: ' + (result.message || ''));
   }
 }
 
@@ -366,6 +377,8 @@ const handleHotelQuery = async () => {
       // 无查询结果
       noDataWarm();
     }
+  } else {
+    ElMessage.error('查询酒店失败: ' + (result.message || ''));
   }
 }
 
@@ -388,6 +401,38 @@ const handleCustomerQuery = async () => {
       // 无查询结果
       noDataWarm();
     }
+  } else {
+    ElMessage.error('查询用户失败: ' + (result.message || ''));
+  }
+}
+
+const handleReservationQuery = async () => {
+  let result;
+
+  if (queryParams.reservationOwner==='@all'){
+    result = await api.reservation.getAllReservations();
+  }
+  else if (queryParams.reservationOwner===''){
+    result = await api.reservation.searchReservations(
+        authStore.getCustomerName,
+        queryParams.reservationType)
+  }
+  else{
+    result = await api.reservation.searchReservations(
+        queryParams.reservationOwner,
+        queryParams.reservationType
+    )
+  }
+
+  if (result.success) {
+    if ((result.data as ReservationData[]).length > 0) {
+      data.reservationData = result.data as ReservationData[];
+    } else {
+      // 无查询结果
+      noDataWarm();
+    }
+  } else {
+    ElMessage.error('查询预约失败: ' + (result.message || ''));
   }
 }
 </script>

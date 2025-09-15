@@ -33,9 +33,3 @@ export interface ReservationData {
     reservationType: number; // 1:flight, 2:hotel, 3:bus
     reservationKey: string;
 }
-
-export interface ReservationWithDetails extends ReservationData {
-    typeName: string;
-    itemDetails: string;
-    price: number;
-}

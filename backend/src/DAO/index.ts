@@ -1,5 +1,6 @@
 // data-access/index.ts
-export { BusDAO } from './BusDAO';
-// 后续可以添加其他DAO
-// export { FlightDAO } from './FlightDAO';
-// export { HotelDAO } from './HotelDAO';
+export { BusDAO } from './mudule/BusDAO';
+export { FlightDAO } from './mudule/FlightDAO';
+export { HotelDAO } from './mudule/HotelDAO';
+export { CustomerDAO } from './mudule/CustomerDAO';
+export { ReservationDAO } from './mudule/ReservationDAO';

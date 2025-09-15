@@ -1,5 +1,5 @@
-import type {BusData} from "../types/dataTypes";
-import {BusDAO} from "../DAO";
+import type {BusData} from "../../types/dataTypes";
+import {BusDAO} from "../../DAO";
 
 export class BusService {
     // ==================== 巴士操作 ====================
@@ -52,5 +52,11 @@ export class BusService {
     // 检查巴士是否存在
     static async busExists(location: string): Promise<boolean> {
         return BusDAO.busExists(location);
+    }
+
+    // 查询可用座位
+    static async checkBusAvailability(location: string): Promise<boolean> {
+        const bus = await BusDAO.getBusByLocation(location);
+        return bus ? bus.availBus > 0 : false;
     }
 }

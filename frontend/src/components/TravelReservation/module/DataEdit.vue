@@ -4,7 +4,6 @@ import {
   type BusData,
   type CustomerData,
   type FlightData,
-  type ReservationData,
   type HotelData,
   type AnyData
 } from "../../../types/DataTypes.ts"
@@ -304,7 +303,7 @@ const handleDelete = () => {
         <el-input-number v-model="busData.availBus" :step="1" :max="busData.totalBus" :min="0"/>
       </el-form-item>
       <el-form-item label="巴士总数" :label-width="100">
-        <el-input-number v-model="busData.totalBus" :step="1" :min="1" />
+        <el-input-number v-model="busData.totalBus" :step="10" :min="busData.availBus" />
       </el-form-item>
     </el-form>
 
@@ -361,7 +360,7 @@ const handleDelete = () => {
         <el-input-number
             v-model="flightData.totalSeat"
             :step="10"
-            :min="1"
+            :min="flightData.availSeat"
             :max="1000"
             controls-position="right"
         />
@@ -407,8 +406,7 @@ const handleDelete = () => {
         <el-input-number
             v-model="hotelData.totalRoom"
             :step="5"
-            :min="1"
-            :max="500"
+            :min="hotelData.availRoom"
             controls-position="right"
         />
       </el-form-item>

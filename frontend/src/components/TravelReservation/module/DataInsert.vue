@@ -320,7 +320,7 @@ watch(() => props.showInsert, (newVal) => {
         <el-input-number v-model="busData.availBus" :step="1" :max="busData.totalBus" :min="0"/>
       </el-form-item>
       <el-form-item label="巴士总数">
-        <el-input-number v-model="busData.totalBus" :step="1" :min="1" />
+        <el-input-number v-model="busData.totalBus" :step="1" :min="busData.availBus" />
       </el-form-item>
     </el-form>
 
@@ -379,8 +379,7 @@ watch(() => props.showInsert, (newVal) => {
         <el-input-number
             v-model="flightData.totalSeat"
             :step="10"
-            :min="1"
-            :max="1000"
+            :min="flightData.availSeat"
             controls-position="right"
         />
       </el-form-item>
@@ -426,9 +425,8 @@ watch(() => props.showInsert, (newVal) => {
       <el-form-item label="房间总数" prop="totalRoom">
         <el-input-number
             v-model="hotelData.totalRoom"
-            :step="5"
-            :min="1"
-            :max="500"
+            :step="50"
+            :min="hotelData.availRoom"
             controls-position="right"
         />
       </el-form-item>
