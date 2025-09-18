@@ -1,7 +1,7 @@
 // service/ReservationService.ts
 import { ReservationDAO } from "../../DAO";
 import { FlightService,BusService,HotelService,CustomerService } from "../../service"
-import type { ReservationData } from "../../types/dataTypes";
+import type { ReservationData } from "../../types/DataTypes";
 
 export class ReservationService {
     // ==================== 预约操作 ====================

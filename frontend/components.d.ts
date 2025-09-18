@@ -36,6 +36,7 @@ declare module 'vue' {
     ResultTable: typeof import('./src/components/TravelReservation/module/ResultTable.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
+    ShowRoute: typeof import('./src/components/TravelRoute/ShowRoute.vue')['default']
     TravelReservationApp: typeof import('./src/components/TravelReservation/TravelReservationApp.vue')['default']
   }
   export interface GlobalDirectives {

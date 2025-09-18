@@ -102,3 +102,12 @@ export interface User {
     customerName: string
     rememberMe: boolean
 }
+
+// 路线类型
+export interface RoutePoint{
+    location: string,
+    x:number,
+    y:number,
+    isHotelReserved: boolean,
+    isBusReserved: boolean
+}
