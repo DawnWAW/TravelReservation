@@ -104,10 +104,20 @@ export interface User {
 }
 
 // 路线类型
-export interface RoutePoint{
-    location: string,
+export interface RoutePointCoordination{
+    routePoint: RoutePoint,
     x:number,
     y:number,
-    isHotelReserved: boolean,
-    isBusReserved: boolean
+}
+
+// 旅游路径点
+export interface RoutePoint{
+    location:string,
+    isBusReserved:boolean,
+    isHotelReserved:boolean,
+}
+// 旅游航班转移
+export interface RouteTransport{
+    fromCity: string,
+    arivCity: string
 }

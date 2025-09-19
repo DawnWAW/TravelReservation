@@ -1,4 +1,4 @@
-import type {BusData} from "../../types/dataTypes";
+import type {BusData} from "../../types/DataTypes";
 import {BusDAO} from "../../DAO";
 
 export class BusService {

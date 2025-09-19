@@ -18,20 +18,24 @@
         <canvas ref="routeCanvas" width="800" height="500"></canvas>
       </div>
     </div>
+
+<!--    TODO:前端路线详细显示   -->
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, nextTick, watch } from 'vue'
-import { type FlightData, type BusData, type HotelData, type RoutePoint} from "../../types/DataTypes.ts";
+import { ref, nextTick } from 'vue'
+import {
+  type RoutePoint,
+  type RouteTransport, type RoutePointCoordination
+} from "../../types/DataTypes.ts";
 import { useAuthStore } from "../../stores/authStore.ts";
 import { api } from "../../api/Api.ts"
 const authStore = useAuthStore();
 
 // 响应式数据
-const flightData = ref<FlightData[] | null>(null);
-const busData = ref<BusData[] | null>(null);
-const hotelData = ref<HotelData[] | null>(null);
+const routePoints = ref<RoutePoint[]>([]);
+const routeTransports = ref<RouteTransport[]>([]);
 
 const loading = ref(false)
 const error = ref<string | null>(null)
@@ -44,15 +48,11 @@ const fetchTravelRoute = async () => {
   error.value = null
 
   try {
-    // TODO: 实际应用中应调用后端API
-    let result1, result2, result3;
-    result1 = await api.flight.getAllFlights();
-    result2 = await api.bus.getAllBuses();
-    result3 = await api.hotel.getAllHotels();
-    flightData.value = result1.data;
-    busData.value = result2.data;
-    hotelData.value = result3.data;
-
+    const response = await api.route.getCustomerTravelRoute(authStore.getCustomerName);
+    if (response.success) {
+      routePoints.value = (response.data as any).routePoints;
+      routeTransports.value = (response.data as any).routeTransports;
+    }
     nextTick(() => {
       drawRoute()
     })
@@ -63,56 +63,23 @@ const fetchTravelRoute = async () => {
   }
 }
 
-const getUniqueLocations = (): string[] => {
-  const locations = new Set<string>()
-  if(flightData.value) {
-    flightData.value.forEach(item => {
-      locations.add(item.fromCity)
-      locations.add(item.arivCity)
-    })
-  }
-  if (busData.value) {
-    busData.value.forEach((item) => {
-      locations.add(item.location)
-    })
-  }
-  if (hotelData.value) {
-    hotelData.value.forEach((item) => {
-      locations.add(item.location)
-    })
-  }
-  return Array.from(locations)
-}
 
-const calculateCoordinates = (locations: string[]): Record<string, RoutePoint> => {
-  const coordinates: Record<string, RoutePoint> = {}
+const calculateCoordinates = (routePoints: RoutePoint[]): Record<string, RoutePointCoordination> => {
+  const coordinates: Record<string, RoutePointCoordination> = {}
   const centerX = 400
   const centerY = 250
   const radius = 200
 
   // 将地点均匀分布在圆上
-  locations.forEach((location, index) => {
-    const angle = (index / locations.length) * 2 * Math.PI
-    coordinates[location] = {
-      location: location,
+  routePoints.forEach((p, index) => {
+    const angle = (index / routePoints.length) * 2 * Math.PI
+    coordinates[p.location] = {
+      routePoint: p,
       x: centerX + radius * Math.cos(angle),
       y: centerY + radius * Math.sin(angle),
-      isBusReserved: false,
-      isHotelReserved: false
     }
   })
 
-  // 处理酒店和巴士的预定
-  if (busData.value) {
-    busData.value.forEach((item) => {
-      coordinates[item.location].isBusReserved = true;
-    })
-  }
-  if (hotelData.value) {
-    hotelData.value.forEach((item) => {
-      coordinates[item.location].isHotelReserved = true;
-    })
-  }
 
   return coordinates
 }
@@ -132,31 +99,28 @@ const drawArrow = (ctx: CanvasRenderingContext2D, fromX: number, fromY: number, 
   ctx.stroke()
 }
 
-const drawConnections = (ctx: CanvasRenderingContext2D, coordinates: Record<string, RoutePoint>) => {
+const drawConnections = (ctx: CanvasRenderingContext2D, coordinates: Record<string, RoutePointCoordination>) => {
   ctx.strokeStyle = '#3498db'
   ctx.lineWidth = 3
+  routeTransports.value.forEach(item => {
+    // 绘制航班箭头
+    const fromCoord = coordinates[item.fromCity]
+    const toCoord = coordinates[item.arivCity]
 
-  if(flightData.value) {
-    flightData.value.forEach(item => {
-      // 绘制航班箭头
-      const fromCoord = coordinates[item.fromCity]
-      const toCoord = coordinates[item.arivCity]
+    if (fromCoord && toCoord) {
+      // 绘制连接线
+      ctx.beginPath()
+      ctx.moveTo(fromCoord.x, fromCoord.y)
+      ctx.lineTo(toCoord.x, toCoord.y)
+      ctx.stroke()
 
-      if (fromCoord && toCoord) {
-        // 绘制连接线
-        ctx.beginPath()
-        ctx.moveTo(fromCoord.x, fromCoord.y)
-        ctx.lineTo(toCoord.x, toCoord.y)
-        ctx.stroke()
-
-        // 绘制箭头
-        drawArrow(ctx, fromCoord.x, fromCoord.y, toCoord.x, toCoord.y)
-      }
-    })
-  }
+      // 绘制箭头
+      drawArrow(ctx, fromCoord.x, fromCoord.y, toCoord.x, toCoord.y)
+    }
+  })
 }
 
-const drawLocationLabels = (ctx: CanvasRenderingContext2D, coordinates: Record<string, RoutePoint>) => {
+const drawLocationLabels = (ctx: CanvasRenderingContext2D, coordinates: Record<string, RoutePointCoordination>) => {
   ctx.font = '14px Arial'
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
@@ -176,12 +140,12 @@ const drawLocationLabels = (ctx: CanvasRenderingContext2D, coordinates: Record<s
     ctx.fillText(location, data.x, data.y + 20)
 
     // 对data.isBusReserved,data.isHotelReserved为真的地点在图上绘制🚌和🛌两个emoji
-    if (data.isBusReserved) {
+    if (data.routePoint.isBusReserved) {
       ctx.font = '20px Arial'; // 设置字体大小以适应emoji
       ctx.fillText('🚌', data.x - 15, data.y - 15);
     }
 
-    if (data.isHotelReserved) {
+    if (data.routePoint.isHotelReserved) {
       ctx.font = '20px Arial'; // 设置字体大小以适应emoji
       ctx.fillText('🛌', data.x + 15, data.y - 15);
     }
@@ -201,11 +165,8 @@ const drawRoute = () => {
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-  // 确定所有唯一地点
-  const locations = getUniqueLocations()
-
   // 为每个地点分配坐标
-  const coordinates = calculateCoordinates(locations)
+  const coordinates = calculateCoordinates(routePoints.value)
 
   // 绘制连接线和点
   drawConnections(ctx, coordinates)

@@ -5,7 +5,7 @@ import flightRoutes from './mudule/FlightRouter';
 import hotelRouter from "./mudule/HotelRouter";
 import customerRoutes from './mudule/CustomerRouter';
 import reservationRoutes from './mudule/ReservationRouter';
-
+import travelRouteRouter from "./mudule/TravelRouteRouter";
 
 const router = express.Router();
 
@@ -15,5 +15,6 @@ router.use('/flights', flightRoutes);
 router.use('/hotels', hotelRouter);
 router.use('/customers', customerRoutes);
 router.use('/reservations', reservationRoutes);
+router.use('/route',travelRouteRouter);
 
 export default router;

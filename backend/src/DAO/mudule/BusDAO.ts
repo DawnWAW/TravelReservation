@@ -1,5 +1,5 @@
 import pool from '../database';
-import type { BusData } from '../../types/dataTypes';
+import type { BusData } from '../../types/DataTypes';
 
 export class BusDAO {
     // 新增巴士

@@ -34,6 +34,7 @@ declare module 'vue' {
     ModuleSelect: typeof import('./src/components/TravelReservation/module/ModuleSelect.vue')['default']
     Reservation: typeof import('./src/components/TravelReservation/module/Reservation.vue')['default']
     ResultTable: typeof import('./src/components/TravelReservation/module/ResultTable.vue')['default']
+    Route: typeof import('./src/components/TravelRoute/Route.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
     ShowRoute: typeof import('./src/components/TravelRoute/ShowRoute.vue')['default']

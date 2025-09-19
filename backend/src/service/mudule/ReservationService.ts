@@ -95,10 +95,10 @@ export class ReservationService {
                     await FlightService.incrementFlightAvailability(reservationMessage);
                     break;
                 case 2:
-                    await HotelService.incrementHotelAvailability(reservationMessage);
+                    await BusService.incrementBusAvailability(reservationMessage);
                     break;
                 case 3:
-                    await BusService.incrementBusAvailability(reservationMessage);
+                    await HotelService.incrementHotelAvailability(reservationMessage);
                     break;
                 default:
                     throw new Error(`不支持的预约类型: ${reservationKey}`);
