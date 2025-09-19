@@ -33,3 +33,14 @@ export interface ReservationData {
     reservationType: number; // 1:flight, 2:hotel, 3:bus
     reservationKey: string;
 }
+// 旅游路径点
+export interface RoutePoint{
+    location:string,
+    isBusReserved:boolean,
+    isHotelReserved:boolean,
+}
+// 旅游航班转移
+export interface RouteTransport{
+    fromCity: string,
+    arivCity: string
+}

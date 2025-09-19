@@ -97,7 +97,6 @@ const handleBusReservation = async () => {
       ElMessage.error('巴士预约失败: ' + (response.message || ''));
     }
   } catch (error) {
-    console.error('预约巴士出错:', error);
     ElMessage.error('网络错误，请稍后重试');
   } finally {
     loading.value = false;
