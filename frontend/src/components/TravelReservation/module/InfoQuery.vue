@@ -179,23 +179,23 @@
 </template>
 
 <script setup lang="ts">
-import {ref, reactive, inject, watch} from 'vue'
-import { Search, Refresh, Plus } from '@element-plus/icons-vue'
+import {inject, reactive, ref, watch} from 'vue'
+import {Plus, Refresh, Search} from '@element-plus/icons-vue'
 import {
-  QueryType,
-  ReservationType,
   type BusData,
-  type QueryParams,
-  type TableData,
+  type CustomerData,
   type FlightData,
   type HotelData,
-  type CustomerData,
+  type QueryParams,
+  QueryType,
   type ReservationData,
+  ReservationType,
+  type TableData,
 } from '../../../types/DataTypes.ts'
-import { api } from '../../../api/Api.ts'
-import {type DataKeyType, DataKey} from "../../../types/KeyTypes.ts";
+import {api} from '../../../api/Api.ts'
+import {DataKey, type DataKeyType} from "../../../types/KeyTypes.ts";
 import {useAuthStore} from "../../../stores/authStore.ts";
-import { useRouter } from "vue-router";
+import {useRouter} from "vue-router";
 
 // 传入参数
 const props = defineProps<{
@@ -333,6 +333,7 @@ const handleBusQuery = async () => {
     else {
       // 无查询结果
       noDataWarm();
+      data.busData = []
     }
   }else {
     ElMessage.error('查询巴士失败: ' + (result.message || ''));
@@ -362,6 +363,7 @@ const handleFlightQuery = async () => {
     else {
       // 无查询结果
       noDataWarm();
+      data.flightData = [];
     }
   } else {
     ElMessage.error('查询航班失败: ' + (result.message || ''));
@@ -390,6 +392,7 @@ const handleHotelQuery = async () => {
     } else {
       // 无查询结果
       noDataWarm();
+      data.hotelData = [];
     }
   } else {
     ElMessage.error('查询酒店失败: ' + (result.message || ''));
@@ -414,6 +417,7 @@ const handleCustomerQuery = async () => {
     else {
       // 无查询结果
       noDataWarm();
+      data.customerData = [];
     }
   } else {
     ElMessage.error('查询用户失败: ' + (result.message || ''));
@@ -444,6 +448,7 @@ const handleReservationQuery = async () => {
     } else {
       // 无查询结果
       noDataWarm();
+      data.reservationData=[];
     }
   } else {
     ElMessage.error('查询预约失败: ' + (result.message || ''));

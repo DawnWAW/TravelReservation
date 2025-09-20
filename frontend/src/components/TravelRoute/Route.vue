@@ -87,11 +87,65 @@
         </el-col>
       </el-row>
     </div>
+
+    <!-- 路径完整性检查部分 -->
+    <div class="integrity-check-section">
+      <h3>航班路线完整性检查</h3>
+      <div class="check-controls">
+        <div class="select-group">
+          <label>出发城市:</label>
+          <el-select v-model="startCity" placeholder="请选择出发城市" class="city-select">
+            <el-option
+                v-for="city in availableCities"
+                :key="'start-'+city"
+                :label="city"
+                :value="city"
+            />
+          </el-select>
+        </div>
+
+        <div class="select-group">
+          <label>目的城市:</label>
+          <el-select v-model="endCity" placeholder="请选择目的城市" class="city-select">
+            <el-option
+                v-for="city in availableCities"
+                :key="'end-'+city"
+                :label="city"
+                :value="city"
+            />
+          </el-select>
+        </div>
+
+        <button @click="checkRouteIntegrity" class="check-button">
+          检查路径完整性
+        </button>
+      </div>
+
+      <!-- 检查结果展示 -->
+      <div v-if="checkResult !== null" class="check-result">
+        <div v-if="checkResult.isComplete" class="result-success">
+          <i class="el-icon-success"></i>
+          <span>路径完整！您的航班路线可以从 {{ startCity }} 到达 {{ endCity }}</span>
+          <div v-if="checkResult.path" class="path-details">
+            <p>完整路径: {{ checkResult.path.join(' → ') }}</p>
+          </div>
+        </div>
+        <div v-else class="result-failure">
+          <i class="el-icon-error"></i>
+          <span>路径不完整！无法从 {{ startCity }} 到达 {{ endCity }}</span>
+
+          <div v-if="checkResult.path && checkResult.path.length > 0" class="reachable-info">
+            <p>可达城市: {{ checkResult.path.join(', ') }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, nextTick, onMounted } from 'vue'
+import { ref, nextTick, onMounted, computed } from 'vue'
 import {
   type RoutePoint,
   type RouteTransport,
@@ -101,6 +155,11 @@ import { useAuthStore } from "../../stores/authStore.ts";
 import { api } from "../../api/Api.ts"
 const authStore = useAuthStore();
 import { useRouter } from "vue-router";
+import {
+  checkPathIntegrity,
+  validateCitySelection,
+  type PathCheckResult
+} from './utils/pathIntegrityChecker.ts';
 
 // 响应式数据
 const routePoints = ref<RoutePoint[]>([]);
@@ -245,6 +304,53 @@ const drawRoute = () => {
 
   // 绘制地点标签
   drawLocationLabels(ctx, coordinates)
+}
+
+// 新增：路径检查相关数据
+const startCity = ref('')
+const endCity = ref('')
+const checkResult = ref<PathCheckResult | null>(null)
+
+// 计算属性：获取所有可用城市
+const availableCities = computed(() => {
+  const cities = new Set<string>();
+
+  // 从routePoints中获取城市
+  routePoints.value.forEach(point => {
+    cities.add(point.location);
+  });
+
+  return Array.from(cities).sort();
+});
+
+// 新增方法：检查路径完整性
+const checkRouteIntegrity = () => {
+  // 验证城市选择
+  const validationError = validateCitySelection(
+      startCity.value,
+      endCity.value,
+      availableCities.value
+  );
+
+  if (validationError) {
+    ElMessage.warning(validationError);
+    return;
+  }
+
+  // 调用路径检查算法
+  const result = checkPathIntegrity(
+      startCity.value,
+      endCity.value,
+      routeTransports.value
+  );
+
+  checkResult.value = result;
+
+  if (result.isComplete) {
+    ElMessage.success('路径完整！');
+  } else {
+    ElMessage.warning('路径不完整!');
+  }
 }
 </script>
 
@@ -434,6 +540,119 @@ const drawRoute = () => {
   .canvas-container {
     margin: 15px -10px;
     border-radius: 0;
+  }
+}
+
+.integrity-check-section {
+  background: white;
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 30px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+}
+
+.integrity-check-section h3 {
+  color: #303133;
+  margin-bottom: 15px;
+  font-size: 18px;
+}
+
+.check-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.select-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.select-group label {
+  font-size: 14px;
+  color: #606266;
+}
+
+.city-select {
+  width: 180px;
+}
+
+.check-button {
+  padding: 10px 20px;
+  background: linear-gradient(135deg, #67c23a 0%, #529b2e 100%);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  align-self: flex-end;
+  transition: all 0.3s ease;
+}
+
+.check-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(103, 194, 58, 0.3);
+}
+
+.check-result {
+  padding: 15px;
+  border-radius: 8px;
+  margin-top: 15px;
+}
+
+.result-success {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: #67c23a;
+  font-weight: 500;
+}
+
+.result-failure {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: #f56c6c;
+  font-weight: 500;
+}
+
+.path-details, .missing-flights, .reachable-info {
+  margin-left: 25px;
+  margin-top: 10px;
+  font-weight: normal;
+  color: #606266;
+}
+
+.path-details p, .missing-flights p, .reachable-info p {
+  margin-bottom: 5px;
+}
+
+.missing-flights ul {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.missing-flights li {
+  margin-bottom: 5px;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .check-controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .city-select {
+    width: 100%;
+  }
+
+  .check-button {
+    align-self: stretch;
+    margin-top: 10px;
   }
 }
 </style>
