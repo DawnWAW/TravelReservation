@@ -166,6 +166,13 @@
           <el-icon><Plus /></el-icon>
           新增数据
         </el-button>
+        <el-button
+          @click="handleQueryRoute"
+          v-if="props.queryType===QueryType.ReservationQuery"
+          type="success"
+        >
+          查询旅行路线
+        </el-button>
       </el-form-item>
     </el-form>
   </div>
@@ -188,6 +195,7 @@ import {
 import { api } from '../../../api/Api.ts'
 import {type DataKeyType, DataKey} from "../../../types/KeyTypes.ts";
 import {useAuthStore} from "../../../stores/authStore.ts";
+import { useRouter } from "vue-router";
 
 // 传入参数
 const props = defineProps<{
@@ -263,6 +271,12 @@ const handleReset = () => {
   })
 
   emit('show',false);
+}
+
+// 处理查询路线
+const router = useRouter();
+const handleQueryRoute = () => {
+  router.push({name:'ShowRoute'})
 }
 
 // 处理查询

@@ -28,9 +28,8 @@ export interface HotelData {
 }
 
 export interface ReservationData {
-    reservationId?: number;
     customerName: string;
-    reservationType: number; // 1:flight, 2:hotel, 3:bus
+    reservationType: number; // 1:flight, 2:bus, 3:hotel
     reservationKey: string;
 }
 // 旅游路径点

@@ -1,7 +1,7 @@
 <template>
   <div class="travel-route-container">
     <div class="header-section">
-      <h2>客户旅行路线查询</h2>
+      <h2>{{ authStore.getCustomerName }}的旅行路线</h2>
       <p class="subtitle">查看您的完整旅行计划和预约信息</p>
     </div>
 
@@ -12,11 +12,16 @@
         </span>
         <span v-else>查询旅行路线</span>
       </button>
+      <el-button
+          @click="handleBack"
+          type="warning"
+      >
+        返回
+      </el-button>
     </div>
 
     <div class="route-content">
       <div class="route-header">
-        <h3>{{ authStore.getCustomerName }}的旅行路线</h3>
         <p class="route-notice">点位位置与实际地理位置无关, 仅作为路线展示</p>
       </div>
 
@@ -95,6 +100,7 @@ import {
 import { useAuthStore } from "../../stores/authStore.ts";
 import { api } from "../../api/Api.ts"
 const authStore = useAuthStore();
+import { useRouter } from "vue-router";
 
 // 响应式数据
 const routePoints = ref<RoutePoint[]>([]);
@@ -107,6 +113,11 @@ const routeCanvas = ref<HTMLCanvasElement | null>(null)
 onMounted(()=>{
   fetchTravelRoute();
 })
+// 返回
+const router = useRouter();
+const handleBack = () =>{
+  router.push({name:'TravelReservation'})
+}
 
 // 方法
 const fetchTravelRoute = async () => {
@@ -167,7 +178,7 @@ const drawArrow = (ctx: CanvasRenderingContext2D, fromX: number, fromY: number, 
 }
 
 const drawConnections = (ctx: CanvasRenderingContext2D, coordinates: Record<string, RoutePointCoordination>) => {
-  ctx.strokeStyle = '#3498db'
+  ctx.strokeStyle = '#f85f7b'
   ctx.lineWidth = 3
   ctx.setLineDash([])
 
@@ -221,8 +232,8 @@ const drawRoute = () => {
 
   // 设置渐变背景
   const gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height)
-  gradient.addColorStop(0, '#f5f7fa')
-  gradient.addColorStop(1, '#e4e7ed')
+  gradient.addColorStop(0, '#1db85b')
+  gradient.addColorStop(1, '#ddbf46')
   ctx.fillStyle = gradient
   ctx.fillRect(0, 0, canvas.width, canvas.height)
 
