@@ -1,34 +1,96 @@
 <template>
   <div class="travel-route-container">
-    <h2>客户旅行路线查询</h2>
+    <div class="header-section">
+      <h2>客户旅行路线查询</h2>
+      <p class="subtitle">查看您的完整旅行计划和预约信息</p>
+    </div>
 
     <div class="controls">
-      <button @click="fetchTravelRoute">
-        {{ loading ? '加载中...' : '查询旅行路线' }}
+      <button @click="fetchTravelRoute" class="primary-button">
+        <span v-if="loading" class="button-loading">
+          <i class="el-icon-loading"></i> 加载中...
+        </span>
+        <span v-else>查询旅行路线</span>
       </button>
     </div>
-    <div v-if="error" class="error">
-      {{ error }}
-    </div>
 
-    <div v-if="true" class="route-content">
-      <h3>{{ authStore.getCustomerName }}的旅行路线</h3>
-      <h4>点位位置与实际地理位置无关, 仅作为路线展示</h4>
+    <div class="route-content">
+      <div class="route-header">
+        <h3>{{ authStore.getCustomerName }}的旅行路线</h3>
+        <p class="route-notice">点位位置与实际地理位置无关, 仅作为路线展示</p>
+      </div>
 
       <div class="canvas-container">
         <canvas ref="routeCanvas" width="800" height="500"></canvas>
       </div>
     </div>
 
-<!--    TODO:前端路线详细显示   -->
+    <div class="cards-container">
+      <el-row :gutter="30">
+        <el-col :xs="24" :sm="12">
+          <el-card class="info-card" shadow="hover">
+            <template #header>
+              <div class="card-header">
+                <i class="el-icon-tickets"></i>
+                <span>航班预约信息</span>
+              </div>
+            </template>
+            <div v-if="routeTransports.length > 0">
+              <div v-for="rt in routeTransports" class="text item flight-item">
+                <i class="el-icon-plane"></i>
+                出发地 <span class="city-highlight">{{ rt.fromCity }}</span>
+                →
+                目的地 <span class="city-highlight">{{ rt.arivCity }}</span>
+              </div>
+            </div>
+            <div v-else class="empty-state">
+              <i class="el-icon-info"></i>
+              <p>暂无航班预约信息</p>
+            </div>
+          </el-card>
+        </el-col>
+
+        <el-col :xs="24" :sm="12">
+          <el-card class="info-card" shadow="hover">
+            <template #header>
+              <div class="card-header">
+                <i class="el-icon-office-building"></i>
+                <span>酒店巴士预约信息</span>
+              </div>
+            </template>
+            <div v-if="routePoints.length > 0">
+              <div v-for="rp in routePoints" class="text item location-item">
+                <div class="location-header">
+                  <i class="el-icon-location"></i>
+                  <span class="location-name">{{ rp.location }}</span>
+                </div>
+                <div class="reservation-status">
+                  <span class="status-item">
+                    <i class="el-icon-truck"></i> 巴士 {{ rp.isBusReserved ? '✅' : '❌' }}
+                  </span>
+                  <span class="status-item">
+                    <i class="el-icon-house"></i> 酒店 {{ rp.isHotelReserved ? '✅' : '❌' }}
+                  </span>
+                </div>
+              </div>
+            </div>
+            <div v-else class="empty-state">
+              <i class="el-icon-info"></i>
+              <p>暂无酒店巴士预约信息</p>
+            </div>
+          </el-card>
+        </el-col>
+      </el-row>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, nextTick } from 'vue'
+import { ref, nextTick, onMounted } from 'vue'
 import {
   type RoutePoint,
-  type RouteTransport, type RoutePointCoordination
+  type RouteTransport,
+  type RoutePointCoordination
 } from "../../types/DataTypes.ts";
 import { useAuthStore } from "../../stores/authStore.ts";
 import { api } from "../../api/Api.ts"
@@ -42,9 +104,12 @@ const loading = ref(false)
 const error = ref<string | null>(null)
 const routeCanvas = ref<HTMLCanvasElement | null>(null)
 
+onMounted(()=>{
+  fetchTravelRoute();
+})
+
 // 方法
 const fetchTravelRoute = async () => {
-
   loading.value = true
   error.value = null
 
@@ -53,8 +118,7 @@ const fetchTravelRoute = async () => {
     if (response.success) {
       routePoints.value = (response.data as any).routePoints;
       routeTransports.value = (response.data as any).routeTransports;
-    }
-    else {
+    } else {
       ElMessage.warning(response.message);
     }
     nextTick(() => {
@@ -62,11 +126,11 @@ const fetchTravelRoute = async () => {
     })
   } catch (err: any) {
     console.error(err.message);
+    ElMessage.error('获取旅行路线失败');
   } finally {
     loading.value = false
   }
 }
-
 
 const calculateCoordinates = (routePoints: RoutePoint[]): Record<string, RoutePointCoordination> => {
   const coordinates: Record<string, RoutePointCoordination> = {}
@@ -83,7 +147,6 @@ const calculateCoordinates = (routePoints: RoutePoint[]): Record<string, RoutePo
       y: centerY + radius * Math.sin(angle),
     }
   })
-
 
   return coordinates
 }
@@ -106,8 +169,9 @@ const drawArrow = (ctx: CanvasRenderingContext2D, fromX: number, fromY: number, 
 const drawConnections = (ctx: CanvasRenderingContext2D, coordinates: Record<string, RoutePointCoordination>) => {
   ctx.strokeStyle = '#3498db'
   ctx.lineWidth = 3
+  ctx.setLineDash([])
+
   routeTransports.value.forEach(item => {
-    // 绘制航班箭头
     const fromCoord = coordinates[item.fromCity]
     const toCoord = coordinates[item.arivCity]
 
@@ -125,34 +189,24 @@ const drawConnections = (ctx: CanvasRenderingContext2D, coordinates: Record<stri
 }
 
 const drawLocationLabels = (ctx: CanvasRenderingContext2D, coordinates: Record<string, RoutePointCoordination>) => {
-  ctx.font = '14px Arial'
+  ctx.font = 'bold 14px Arial'
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
-  ctx.fillStyle = '#2c3e50'
 
   // 绘制地点点
   for (const [location, data] of Object.entries(coordinates)) {
     // 绘制圆点
     ctx.beginPath()
-    ctx.arc(data.x, data.y, 5, 0, Math.PI * 2)
-    ctx.fillStyle = '#e74c3c'
+    ctx.arc(data.x, data.y, 8, 0, Math.PI * 2)
+    ctx.fillStyle = '#409EFF'
     ctx.fill()
+    ctx.strokeStyle = '#ffffff'
+    ctx.lineWidth = 2
+    ctx.stroke()
 
     // 绘制地点名称
-    ctx.fillStyle = '#2c3e50'
-    ctx.font = '14px Arial';
-    ctx.fillText(location, data.x, data.y + 20)
-
-    // 对data.isBusReserved,data.isHotelReserved为真的地点在图上绘制🚌和🛌两个emoji
-    if (data.routePoint.isBusReserved) {
-      ctx.font = '20px Arial'; // 设置字体大小以适应emoji
-      ctx.fillText('🚌', data.x - 15, data.y - 15);
-    }
-
-    if (data.routePoint.isHotelReserved) {
-      ctx.font = '20px Arial'; // 设置字体大小以适应emoji
-      ctx.fillText('🛌', data.x + 15, data.y - 15);
-    }
+    ctx.fillStyle = '#303133'
+    ctx.fillText(location, data.x, data.y + 25)
   }
 }
 
@@ -165,9 +219,12 @@ const drawRoute = () => {
 
   ctx.clearRect(0, 0, canvas.width, canvas.height)
 
-  // 设置白色背景
-  ctx.fillStyle = '#ffffff';
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  // 设置渐变背景
+  const gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height)
+  gradient.addColorStop(0, '#f5f7fa')
+  gradient.addColorStop(1, '#e4e7ed')
+  ctx.fillStyle = gradient
+  ctx.fillRect(0, 0, canvas.width, canvas.height)
 
   // 为每个地点分配坐标
   const coordinates = calculateCoordinates(routePoints.value)
@@ -178,132 +235,194 @@ const drawRoute = () => {
   // 绘制地点标签
   drawLocationLabels(ctx, coordinates)
 }
-
-
 </script>
 
 <style scoped>
 .travel-route-container {
-  padding: 20px;
-  max-width: 900px;
+  padding: 30px;
+  max-width: 1200px;
   margin: 0 auto;
-  background-color: #ffffff;
-  border-radius: 8px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  background: linear-gradient(135deg, #f5f7fa 0%, #e4e7ed 100%);
+  min-height: 100vh;
+}
+
+.header-section {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.header-section h2 {
+  color: #303133;
+  font-size: 28px;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.subtitle {
+  color: #606266;
+  font-size: 14px;
+  margin: 0;
 }
 
 .controls {
   display: flex;
-  gap: 15px;
-  margin-bottom: 20px;
-  align-items: flex-end;
+  justify-content: center;
+  margin-bottom: 30px;
 }
 
-.input-group {
-  display: flex;
-  flex-direction: column;
-}
-
-.input-group label {
-  margin-bottom: 5px;
-  font-weight: bold;
-  color: #2c3e50;
-}
-
-.input-group select {
-  padding: 8px;
-  border: 1px solid #ddd;
-  border-radius: 4px;
-  background-color: #ffffff;
-}
-
-button {
-  padding: 10px 20px;
-  background-color: #3498db;
+.primary-button {
+  padding: 12px 32px;
+  background: linear-gradient(135deg, #409EFF 0%, #337ecc 100%);
   color: white;
   border: none;
-  border-radius: 4px;
+  border-radius: 8px;
   cursor: pointer;
-  font-weight: bold;
-  transition: background-color 0.3s;
+  font-size: 16px;
+  font-weight: 500;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 12px rgba(64, 158, 255, 0.3);
 }
 
-button:hover {
-  background-color: #2980b9;
+.primary-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(64, 158, 255, 0.4);
 }
 
-button:disabled {
-  background-color: #ccc;
-  cursor: not-allowed;
+.primary-button:active {
+  transform: translateY(0);
 }
 
-.loading, .error, .no-data {
-  padding: 20px;
+.button-loading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.route-header {
   text-align: center;
-  margin: 20px 0;
-  background-color: #ffffff;
-  border-radius: 4px;
+  margin-bottom: 20px;
 }
 
-.error {
-  color: #e74c3c;
-  background-color: #fadbd8;
-  border: 1px solid #e74c3c;
-  border-radius: 4px;
+.route-header h3 {
+  color: #303133;
+  font-size: 22px;
+  margin-bottom: 8px;
+  font-weight: 600;
 }
 
-.no-data {
-  color: #7f8c8d;
-  background-color: #f8f9fa;
+.route-notice {
+  color: #909399;
+  font-size: 14px;
+  margin: 0;
 }
 
 .canvas-container {
-  border: 1px solid #e0e0e0;
-  border-radius: 4px;
+  border: 1px solid #dcdfe6;
+  border-radius: 12px;
   margin: 20px 0;
   overflow: auto;
-  background-color: #ffffff;
+  background: white;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
 }
 
-.route-details {
-  margin-top: 20px;
-  background-color: #ffffff;
-  padding: 15px;
-  border-radius: 4px;
-  border: 1px solid #e0e0e0;
+.cards-container {
+  margin-top: 40px;
 }
 
-.route-item {
-  padding: 8px 0;
-  border-bottom: 1px solid #eee;
-}
-
-.route-item:last-child {
-  border-bottom: none;
-}
-
-h2, h3 {
-  color: #2c3e50;
+.info-card {
+  border-radius: 12px;
+  border: 1px solid #ebeef5;
   margin-bottom: 20px;
 }
 
-@media (max-width: 850px) {
-  .controls {
-    flex-direction: column;
-    align-items: flex-start;
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  color: #303133;
+}
+
+.flight-item, .location-item {
+  padding: 12px;
+  margin: 8px 0;
+  border-radius: 8px;
+  background: #f8f9fa;
+  transition: background-color 0.3s ease;
+}
+
+.flight-item:hover, .location-item:hover {
+  background: #e9ecef;
+}
+
+.city-highlight {
+  color: #409EFF;
+  font-weight: 500;
+}
+
+.location-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.location-name {
+  font-weight: 500;
+  color: #303133;
+}
+
+.reservation-status {
+  display: flex;
+  gap: 16px;
+  font-size: 14px;
+}
+
+.status-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 40px 20px;
+  color: #909399;
+}
+
+.empty-state i {
+  font-size: 24px;
+  margin-bottom: 12px;
+  display: block;
+}
+
+.empty-state p {
+  margin: 0;
+  font-size: 14px;
+}
+
+@media (max-width: 768px) {
+  .travel-route-container {
+    padding: 20px 15px;
   }
 
-  .input-group {
-    width: 100%;
+  .header-section h2 {
+    font-size: 24px;
+  }
+
+  .primary-button {
+    padding: 10px 24px;
+    font-size: 14px;
+  }
+
+  .reservation-status {
+    flex-direction: column;
+    gap: 8px;
   }
 
   .canvas-container {
-    overflow-x: auto;
-  }
-
-  .travel-route-container {
-    padding: 15px;
-    margin: 10px;
+    margin: 15px -10px;
+    border-radius: 0;
   }
 }
 </style>

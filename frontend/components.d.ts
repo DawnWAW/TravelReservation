@@ -11,6 +11,7 @@ declare module 'vue' {
     DataEdit: typeof import('./src/components/TravelReservation/module/DataEdit.vue')['default']
     DataInsert: typeof import('./src/components/TravelReservation/module/DataInsert.vue')['default']
     ElButton: typeof import('element-plus/es')['ElButton']
+    ElCard: typeof import('element-plus/es')['ElCard']
     ElCheckbox: typeof import('element-plus/es')['ElCheckbox']
     ElCheckboxGroup: typeof import('element-plus/es')['ElCheckboxGroup']
     ElCol: typeof import('element-plus/es')['ElCol']
