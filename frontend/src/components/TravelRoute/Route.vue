@@ -30,6 +30,59 @@
       </div>
     </div>
 
+    <!-- 路径完整性检查部分 -->
+    <div class="integrity-check-section">
+      <h3>航班路线完整性检查</h3>
+      <div class="check-controls">
+        <div class="select-group">
+          <label>出发城市:</label>
+          <el-select v-model="startCity" placeholder="请选择出发城市" class="city-select">
+            <el-option
+                v-for="city in availableCities"
+                :key="'start-'+city"
+                :label="city"
+                :value="city"
+            />
+          </el-select>
+        </div>
+
+        <div class="select-group">
+          <label>目的城市:</label>
+          <el-select v-model="endCity" placeholder="请选择目的城市" class="city-select">
+            <el-option
+                v-for="city in availableCities"
+                :key="'end-'+city"
+                :label="city"
+                :value="city"
+            />
+          </el-select>
+        </div>
+
+        <button @click="checkRouteIntegrity" class="check-button">
+          检查路径完整性
+        </button>
+      </div>
+
+      <!-- 检查结果展示 -->
+      <div v-if="checkResult !== null" class="check-result">
+        <div v-if="checkResult.isComplete" class="result-success">
+          <i class="el-icon-success"></i>
+          <span>路径完整！您的航班路线可以从 {{ startCity }} 到达 {{ endCity }}</span>
+          <div v-if="checkResult.path" class="path-details">
+            <p>完整路径: {{ checkResult.path.join(' → ') }}</p>
+          </div>
+        </div>
+        <div v-else class="result-failure">
+          <i class="el-icon-error"></i>
+          <span>路径不完整！无法从 {{ startCity }} 到达 {{ endCity }}</span>
+
+          <div v-if="checkResult.path && checkResult.path.length > 0" class="reachable-info">
+            <p>可达城市: {{ checkResult.path.join(', ') }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <div class="cards-container">
       <el-row :gutter="30">
         <el-col :xs="24" :sm="12">
@@ -87,60 +140,6 @@
         </el-col>
       </el-row>
     </div>
-
-    <!-- 路径完整性检查部分 -->
-    <div class="integrity-check-section">
-      <h3>航班路线完整性检查</h3>
-      <div class="check-controls">
-        <div class="select-group">
-          <label>出发城市:</label>
-          <el-select v-model="startCity" placeholder="请选择出发城市" class="city-select">
-            <el-option
-                v-for="city in availableCities"
-                :key="'start-'+city"
-                :label="city"
-                :value="city"
-            />
-          </el-select>
-        </div>
-
-        <div class="select-group">
-          <label>目的城市:</label>
-          <el-select v-model="endCity" placeholder="请选择目的城市" class="city-select">
-            <el-option
-                v-for="city in availableCities"
-                :key="'end-'+city"
-                :label="city"
-                :value="city"
-            />
-          </el-select>
-        </div>
-
-        <button @click="checkRouteIntegrity" class="check-button">
-          检查路径完整性
-        </button>
-      </div>
-
-      <!-- 检查结果展示 -->
-      <div v-if="checkResult !== null" class="check-result">
-        <div v-if="checkResult.isComplete" class="result-success">
-          <i class="el-icon-success"></i>
-          <span>路径完整！您的航班路线可以从 {{ startCity }} 到达 {{ endCity }}</span>
-          <div v-if="checkResult.path" class="path-details">
-            <p>完整路径: {{ checkResult.path.join(' → ') }}</p>
-          </div>
-        </div>
-        <div v-else class="result-failure">
-          <i class="el-icon-error"></i>
-          <span>路径不完整！无法从 {{ startCity }} 到达 {{ endCity }}</span>
-
-          <div v-if="checkResult.path && checkResult.path.length > 0" class="reachable-info">
-            <p>可达城市: {{ checkResult.path.join(', ') }}</p>
-          </div>
-        </div>
-      </div>
-    </div>
-
   </div>
 </template>
 
