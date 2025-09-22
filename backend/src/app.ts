@@ -41,9 +41,7 @@ app.use('/api', apiRoutes);
 const startServer = async () => {
     try {
         app.listen(PORT, () => {
-            console.log(`服务器运行在端口 ${PORT}`);
-            console.log(`环境: ${process.env.NODE_ENV || 'development'}`);
-            console.log(`访问地址: http://localhost:${PORT}`);
+            console.log(`后端访问地址: http://localhost:${PORT}`);
         });
     } catch (error) {
         console.error('启动服务器失败:', error);

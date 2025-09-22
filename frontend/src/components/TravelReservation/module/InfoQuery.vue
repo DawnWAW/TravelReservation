@@ -162,7 +162,7 @@
           重置
         </el-button>
         <el-button @click="emit('insert',true)" type="success"
-                   v-show="props.queryType!==QueryType.ReservationQuery">
+                   v-show="authStore.getCustomerName==='admin' && props.queryType!==QueryType.ReservationQuery">
           <el-icon><Plus /></el-icon>
           新增数据
         </el-button>

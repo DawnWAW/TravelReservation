@@ -11,7 +11,9 @@ import {Edit, Ticket, CloseBold} from "@element-plus/icons-vue";
 import {computed, watch, inject, ref} from "vue";
 import { api } from "../../../api/Api.ts"
 import {DataKey, type DataKeyType} from "../../../types/KeyTypes.ts";
+import {useAuthStore} from "../../../stores/authStore.ts";
 
+const authStore = useAuthStore();
 const props = defineProps<{
   queryType: QueryType,
   data: TableData,
@@ -135,6 +137,7 @@ const getReservationTagType = (type:number) => {
                 type="primary"
                 link
                 :icon="Edit"
+                v-if="authStore.getCustomerName==='admin'"
                 @click="handleEdit(scope.row as AnyData)"
             >
               编辑
@@ -190,6 +193,7 @@ const getReservationTagType = (type:number) => {
                 link
                 :icon="Edit"
                 @click="handleEdit(scope.row as AnyData)"
+                v-if="authStore.getCustomerName==='admin'"
             >
               编辑
             </el-button>
@@ -245,6 +249,7 @@ const getReservationTagType = (type:number) => {
                 link
                 :icon="Edit"
                 @click="handleEdit(scope.row as AnyData)"
+                v-if="authStore.getCustomerName==='admin'"
             >
               编辑
             </el-button>
@@ -289,6 +294,7 @@ const getReservationTagType = (type:number) => {
                 link
                 :icon="Edit"
                 @click="handleEdit(scope.row as AnyData)"
+                v-if="authStore.getCustomerName==='admin'"
             >
               编辑
             </el-button>

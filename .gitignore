@@ -1,9 +1,5 @@
-/doc/上机要求.docx
+/doc
 /node_modules
-/package-lock.json
-/package.json
-/.idea/inspectionProfiles/Project_Default.xml
-/frontend/tsconfig.tsbuildinfo
-/.idea/vcs.xml
-/.idea/TravelRerservation.iml
-/.idea/modules.xml
+/.idea
+/docker-app
+/node-app

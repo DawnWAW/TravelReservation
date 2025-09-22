@@ -10,6 +10,13 @@ export default defineConfig({
   server: {
     port: 16121,
     host: 'localhost',
+    proxy:{
+      '/api':{
+        target: 'http://localhost:16120',
+        changeOrigin: true,
+        rewrite:(path)=>path.replace(/^\/api/,'')
+      }
+    }
   },
   plugins: [
     vue(),
