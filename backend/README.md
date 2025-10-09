@@ -55,7 +55,7 @@
 
 **2. 用例图 (Use Case Diagram)**
 
-![image-20250925112406580](./doc/assets/out/usecase/usecase.png)
+![image-20250925112406580](../doc/assets/out/usecase/usecase.png)
 
 **3. 核心用例详述**
 
@@ -91,9 +91,9 @@
 
 -   ER图
 
-    ![ER](./doc/assets/out/Travel Reservation ER Diagram/Travel Reservation ER Diagram.png)
+    ![ER](../doc/assets/out/Travel Reservation ER Diagram/Travel Reservation ER Diagram.png)
 
-    ![](./doc/assets/ER-Diagram.drawio.png)
+    ![](../doc/assets/ER-Diagram.drawio.png)
 
 ## 4. 系统设计
 
@@ -127,15 +127,15 @@
 
 #### DAO层类图
 
-<img src="./doc/assets/out/DAO/Travel System DAO Layer Class Diagram.png" style="zoom:200%;" />
+<img src="../doc/assets/out/DAO/Travel System DAO Layer Class Diagram.png" style="zoom:200%;" />
 
 #### Service层类图
 
-<img src="./doc/assets/out/Service/Travel System Service Layer Class Diagram.png" style="zoom:200%;" />
+<img src="../doc/assets/out/Service/Travel System Service Layer Class Diagram.png" style="zoom:200%;" />
 
 #### 控制器层类图
 
-![](./doc/assets/out/Router/Travel System Router Layer Class Diagram.png)
+![](../doc/assets/out/Router/Travel System Router Layer Class Diagram.png)
 
 ### 4.2 前端VUE设计
 
@@ -147,7 +147,7 @@
 
 ##### 2.1 数据访问层（API Layer）
 
-![](./doc/assets/out/frontendapi/Frontend API Architecture.png)
+![](../doc/assets/out/frontendapi/Frontend API Architecture.png)
 
 **设计特点：**
 
@@ -199,15 +199,15 @@ const routes = [
 
 ###### 2.4.1 登录组件模块
 
-![](./doc/assets/Login Component.png)
+![](../doc/assets/Login Component.png)
 
 ###### 2.4.2 旅行预订主应用模块
 
-![](./doc/assets/TravelReservation Components.png)
+![](../doc/assets/TravelReservation Components.png)
 
 ###### 2.4.3 旅行路线组件模块
 
-![](./doc/assets/TravelRoute Components.png)
+![](../doc/assets/TravelRoute Components.png)
 
 #### 3. 核心功能模块分析
 
@@ -237,7 +237,7 @@ const routes = [
 
 #### 4. 数据流设计
 
-![](./doc/assets/Frontend Data Flow.png)
+![](../doc/assets/Frontend Data Flow.png)
 
 #### 5. 设计模式应用
 
