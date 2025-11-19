@@ -1,0 +1,25 @@
+services:
+  tr-app:
+    build: .
+    image: tr-app
+    ports:
+      - "16120:16120"
+      - "16121:16121"
+    depends_on:
+      - mysql
+    restart: unless-stopped
+
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: db_tr
+      MYSQL_USER: TravelReservation
+      MYSQL_PASSWORD: 16120
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./mysql/init.sql:/docker-entrypoint-initdb.d/init.sql  # 挂载初始化脚本
+    restart: unless-stopped
+
+volumes:
+  mysql_data:
