@@ -6,6 +6,15 @@
     -   数据库: mysql  Ver 8.0.43-0ubuntu0.24.04.1 for Linux on x86_64 ((Ubuntu))
     -   后端: node v22.14.0
     -   前端: vite vue
+-   部署工具
+    -   docker
+
+>   [!TIP]
+>
+>   仓库地址
+>
+>   -   [**github仓库**](https://github.com/DawnWAW/TravelReservation.git)
+>   -   [**gitee仓库**](https://gitee.com/DawnWAW/travel-reservation.git)
 
 ## 2. 系统分析
 
@@ -364,11 +373,207 @@ const routes = [
 -   旅游路线查询展示
 -   线路完整性检查逻辑
 
->   [!TIP]
->
->   **github仓库**
->
->   https://gitee.com/DawnWAW/travel-reservation.git
+通过对代码的分析，以下是各个模块中的数据库CRUD操作以及预约操作流程的详细说明：
+
+#### 各模块数据库CRUD操作
+
+##### 1. Bus（巴士）模块
+
+**增（Create）**
+
+- `INSERT INTO Bus (location, price, totalBus, availBus) VALUES (?, ?, ?, ?)` - 添加单个巴士
+
+**查（Read）**
+
+- `SELECT * FROM Bus ORDER BY location` - 获取所有巴士
+- `SELECT * FROM Bus WHERE location LIKE ? ORDER BY location` - 根据位置模糊查询: 使用 like %?%查询, ?为用户输入的字段
+- `SELECT * FROM Bus WHERE location = ?` - 根据位置精确查询
+- `SELECT 1 FROM Bus WHERE location = ?` - 检查巴士是否存在
+
+**改（Update）**
+
+- 动态更新语句，根据传入字段更新：`UPDATE Bus SET field1 = ?, field2 = ? WHERE location = ?`
+- `UPDATE Bus SET availBus = availBus + 1 WHERE location = ? AND availBus < totalBus` - 增加可用数量
+- `UPDATE Bus SET availBus = availBus - 1 WHERE location = ? AND availBus > 0` - 减少可用数量
+
+**删（Delete）**
+
+- `DELETE FROM Bus WHERE location = ?` - 删除指定位置的巴士
+
+##### 2. Customer（客户）模块
+
+**增（Create）**
+
+- `INSERT INTO Customer (customerName, customerId) VALUES (?, ?)` - 添加客户
+
+**查（Read）**
+
+- `SELECT * FROM Customer ORDER BY customerName` - 获取所有客户
+- `SELECT * FROM Customer WHERE customerName LIKE ? ORDER BY customerName` - 根据客户名模糊查询: 使用 like %?%查询, ?为用户输入的字段
+- `SELECT * FROM Customer WHERE customerName = ? AND customerId = ?` - 用户登录验证
+- `SELECT 1 FROM Customer WHERE customerName = ?` - 检查客户名是否存在
+
+**改（Update）**
+
+- `UPDATE Customer SET customerId = ? WHERE customerName = ?` - 更新客户信息
+
+**删（Delete）**
+
+- `DELETE FROM Customer WHERE customerId = ?` - 删除指定客户
+
+##### 3. Flight（航班）模块
+
+**增（Create）**
+
+- `INSERT INTO Flight (flightNum, fromCity, arivCity, price, totalSeat, availSeat) VALUES (?, ?, ?, ?, ?, ?)` - 添加航班
+
+**查（Read）**
+
+- `SELECT * FROM Flight ORDER BY flightNum` - 获取所有航班
+
+- `SELECT * FROM Flight WHERE flightNum LIKE ? ORDER BY flightNum` - 根据航班号模糊查询
+
+- `SELECT * FROM Flight WHERE fromCity LIKE ? ORDER BY flightNum` - 根据出发城市查询
+
+- `SELECT * FROM Flight WHERE arivCity LIKE ? ORDER BY flightNum` - 根据到达城市查询
+
+- 复合查询支持多个条件组合: 如果传入了响应的参数, 则动态增加sql语句
+
+    ```sql
+    try {
+                let query = 'SELECT * FROM Hotel WHERE 1=1';
+                const params: any[] = [];
+    
+                if (criteria.location) {
+                    query += ' AND location LIKE ?';
+                    params.push(`%${criteria.location}%`);
+                }
+    
+                if (criteria.minPrice !== undefined) {
+                    query += ' AND price >= ?';
+                    params.push(criteria.minPrice);
+                }
+    
+                if (criteria.maxPrice !== undefined) {
+                    query += ' AND price <= ?';
+                    params.push(criteria.maxPrice);
+                }
+    
+                query += ' ORDER BY location';
+    
+                const [rows] = await connection.execute(query, params);
+                return rows as HotelData[];
+            } finally {
+                connection.release();
+            }
+    ```
+
+- `SELECT * FROM Flight WHERE flightNum = ?` - 根据航班号精确查询
+
+- `SELECT 1 FROM Flight WHERE flightNum = ?` - 检查航班是否存在
+
+**改（Update）**
+
+- `UPDATE Flight SET fromCity = ?, arivCity = ?, price = ?, totalSeat = ?, availSeat = ? WHERE flightNum = ?` - 更新航班信息
+- `UPDATE Flight SET availSeat = availSeat + 1 WHERE flightNum = ? AND availSeat < totalSeat` - 增加可用座位
+- `UPDATE Flight SET availSeat = availSeat - 1 WHERE flightNum = ? AND availSeat > 0` - 减少可用座位
+
+**删（Delete）**
+
+- `DELETE FROM Flight WHERE flightNum = ?` - 删除指定航班
+
+##### 4. Hotel（酒店）模块
+
+**增（Create）**
+
+- `INSERT INTO Hotel (location, price, totalRoom, availRoom) VALUES (?, ?, ?, ?)` - 添加酒店
+
+**查（Read）**
+
+- `SELECT * FROM Hotel ORDER BY location` - 获取所有酒店
+- 支持复合条件查询（位置和价格范围）
+- `SELECT * FROM Hotel WHERE location = ?` - 根据位置精确查询
+- `SELECT 1 FROM Hotel WHERE location = ?` - 检查酒店是否存在
+
+**改（Update）**
+
+- `UPDATE Hotel SET price = ?, totalRoom = ?, availRoom = ? WHERE location = ?` - 更新酒店信息
+- `UPDATE Hotel SET availRoom = availRoom + 1 WHERE location = ? AND availRoom < totalRoom` - 增加可用房间
+- `UPDATE Hotel SET availRoom = availRoom - 1 WHERE location = ? AND availRoom > 0` - 减少可用房间
+
+**删（Delete）**
+
+- `DELETE FROM Hotel WHERE location = ?` - 删除指定酒店
+
+##### 5. Reservation（预约）模块
+
+**增（Create）**
+
+- `INSERT INTO Reservation (customerName, reservationType, reservationKey) VALUES (?, ?, ?)` - 添加预约
+
+**查（Read）**
+
+- `SELECT * FROM Reservation ORDER BY reservationType` - 获取所有预约
+- 支持复合条件查询（客户名和预约类型）
+- `SELECT 1 FROM Reservation WHERE reservationKey = ?` - 检查预约是否存在
+
+**删（Delete）**
+
+- `DELETE FROM Reservation WHERE reservationKey = ?` - 删除指定预约
+
+#### 预约数据库操作流程详解
+
+预约功能涉及多个表的操作，具体流程如下：
+
+##### 1. 添加预约（addReservation）
+
+-   参数:
+    -   customerName: string,
+    -   reservationType: number,
+    -   reservationMessage: string(预约对应的主键信息)
+
+```sql
+-- 步骤1: 检查客户是否存在
+SELECT 1 FROM Customer WHERE customerName = ?
+
+-- 步骤2: 根据预约类型检查资源可用性, 先根据主键信息查询对应的数据, 然后检查剩余房间/座位是否>0
+-- 如果是航班预约:
+SELECT * FROM Flight WHERE flightNum = ?
+-- 如果是巴士预约:
+SELECT * FROM Bus WHERE location = ?
+-- 如果是酒店预约:
+SELECT * FROM Hotel WHERE location = ?
+
+-- 步骤3: 插入预约记录, 如果已经预约, 则会因为ER_DUP_ENTRY抛出错误
+INSERT INTO Reservation (customerName, reservationType, reservationKey) VALUES (?, ?, ?)
+
+-- 步骤4: 减少相应资源的可用数量
+-- 航班:
+UPDATE Flight SET availSeat = availSeat - 1 WHERE flightNum = ? AND availSeat > 0
+-- 巴士:
+UPDATE Bus SET availBus = availBus - 1 WHERE location = ? AND availBus > 0
+-- 酒店:
+UPDATE Hotel SET availRoom = availRoom - 1 WHERE location = ? AND availRoom > 0
+```
+
+
+##### 2. 取消预约（cancelReservation）
+
+```sql
+-- 步骤1: 根据预约类型增加相应资源的可用数量
+-- 航班:
+UPDATE Flight SET availSeat = availSeat + 1 WHERE flightNum = ? AND availSeat < totalSeat
+-- 巴士:
+UPDATE Bus SET availBus = availBus + 1 WHERE location = ? AND availBus < totalBus
+-- 酒店:
+UPDATE Hotel SET availRoom = availRoom + 1 WHERE location = ? AND availRoom < totalRoom
+
+-- 步骤2: 删除预约记录
+DELETE FROM Reservation WHERE reservationKey = ?
+```
+
+
+整个预约流程体现了事务性的特点，确保了数据的一致性和完整性。当添加预约时，先检查资源可用性，然后同时更新预约表和相应的资源表；当取消预约时，则反向操作，恢复资源数量并删除预约记录。
 
 ## 6. 系统运行
 
@@ -481,4 +686,6 @@ volumes:
 ### 3. 系统运行
 
 -   在安装了docker的linux环境下
+-   将构建好的前后端放到node-app文件下
+-   使用构建出tr-app镜像
 -   使用start.sh脚本运行
