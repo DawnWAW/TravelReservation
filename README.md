@@ -210,13 +210,19 @@ const routes = [
 
 ![](./doc/assets/Login Component.png)
 
+![image-20251120200227433](./doc/assets/image-20251120200227433.png)
+
 ###### 2.4.2 旅行预订主应用模块
 
 ![](./doc/assets/TravelReservation Components.png)
 
+![image-20251120200316359](./doc/assets/image-20251120200316359.png)
+
 ###### 2.4.3 旅行路线组件模块
 
-![](./doc/assets/TravelRoute Components.png)
+![](./doc/assets/TravelRoute-Components.png)
+
+![image-20251120200407114](./doc/assets/image-20251120200407114.png)
 
 #### 3. 核心功能模块分析
 
@@ -227,6 +233,8 @@ const routes = [
 -   **设计模式**：策略模式，根据不同模块加载对应的组件
 
 ##### 3.2 数据管理组件
+
+![image-20251120200509959](./doc/assets/image-20251120200509959.png)
 
 -   **DataInsert**：统一的数据录入界面，支持表单验证
 -   **DataEdit**：数据编辑功能，支持实时验证和保存
